@@ -1,0 +1,72 @@
+# 專案交接（`ninety-nine`）
+
+## 目標與使用情境
+- 撲克牌類家族第 18 款作品「九九 (`ninety-nine`)」：2～6 人聚會生存牌遊戲（預設 4 人），支援台灣主流規則、歐美經典流派、台灣瘋狂 7 換牌版，涵蓋單機對電腦、同機傳玩（防偷窺遮罩）、線上零信任 P2P（4 碼房號＋QR＋最多 8 人唯讀觀戰）。
+- 純休閒免費娛樂定性（零真錢、零賭博）。
+
+## 使用者已確認的偏好、專案例外及原因
+- 依使用者指令採「GitHub 建倉冷卻策略」：本次已完成全部程式實作、6 道品質驗收與**本機 Git 初始提交**，**暫不執行 `gh repo create`**。
+- 嚴格對齊 `POKER-GAME-SPEC.md` 10 項憲法核對清單，無省略任何母版功能。
+
+## 檔案分工、資料保存、版本與快取機制
+- 核心引擎：`ninetynine-core.js`（純確定性狀態機、2–6P、變體、重洗、`NINETYNINE-RECORD v1`、10 題殘局、嚴格 `makeVisibleState` 視野隔離）。
+- AI 與評估：`ninetynine-ai.js`（Lv.1–Lv.6、超幾何爆點機率、零配置 CRN 模擬、`evaluatePosition`）。
+- 家族四件套：`poker-cards.js`、`mental-poker.js`（257-bit $Q_p$ SRA Mode A + Mode B 逐張解密 + 棄牌重洗 SRA）、`p2p-net.js`（獨立前綴 `taione-n99-`、離線單檔排除）、`qr.js`。
+- 介面與語系：`index.html`、`style.css`、`app.js`、`locales.js`（18 語系，266 鍵）。
+- 儲存鍵：`ninety-nine:state:v1`（`schemaVersion: 1`，單機 `soloScores` 與多人 `multiScores` 分離，讀寫皆包 `try/catch`）。
+- 版本與快取：`version.js`（`v001`）、`sw.js`（隔離瀏覽器自動更新與手動安裝版）、`offline.html`（排除 `site.js`/`download.js`/`versions.js`/`p2p-net.js`，保留 R042 `moreApps` 與許願箱連結白名單）。
+
+## 單檔離線版產生與驗收、授權和素材來源
+- `node tools/offline.mjs` 產生 `offline.html`，已通過 `verify.mjs` 與實機 `file://` 煙霧測試。
+- 授權：MIT License © 2026 TaiOne；圖示由 `tools/gen-icons.mjs` 程序化生成，零外部圖片或 CDN。
+
+## 本次更新的通用偏好與範本同步狀態
+- 已完整納入 R042 純文字 `v001 by TaiOne` 署名、`moreApps` 連結、全站統一意見許願箱連結（`https://peterkuo.github.io/webApps/feedback/?app=ninety-nine&v=v001&lang=...`）與離線白名單、`<details id="versions">` 包入 `<!-- web:install -->`、零 `location.reload`（一律 `location.replace(location.href)`）。
+
+## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
+- **尚未登記**（冷卻期暫緩建倉推送；待冷卻期結束由總控窗口統一補建倉、推送並同步 `webApps`）。
+
+## 本機預覽、測試、建置及發布指令
+```powershell
+Set-Location C:\projects\webApp\ninety-nine
+node tools/gen-icons.mjs
+node tools/offline.mjs
+node --test tools/verify.mjs
+node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs ninety-nine
+node tools/test-differential.mjs
+node tools/test-properties.mjs
+node tools/calibrate-levels.mjs --deals 150
+node tools/test-mutation.mjs
+node tools/test-crypto-p2p.mjs
+node tools/test-e2e-edge.mjs
+node tools/preview.mjs 4173
+```
+
+## 一鍵補發布指令（冷卻期結束後執行）
+```powershell
+# 1. 建立公開 GitHub Repo 並推送 main
+Set-Location C:\projects\webApp\ninety-nine
+gh repo create peterkuo/ninety-nine --public --source=. --remote=origin --push
+gh repo edit peterkuo/ninety-nine --description "Classic 2-6 player Ninety-Nine survival card game with Taiwan & Western rules, Lv.1-6 CRN AI, key-card tracker, puzzles, and zero-trust Mental Poker P2P." --homepage "https://peterkuo.github.io/ninety-nine/"
+
+# 2. 啟用 GitHub Pages (main root)
+gh api -X POST repos/peterkuo/ninety-nine/pages -f "source[branch]=main" -f "source[path]=/"
+
+# 3. 登記 Local 測試清單並同步公開目錄 webApps
+Set-Location C:\projects\webApp\webapp-kit
+node tools/catalog.mjs --add ninety-nine "九九撲克"
+node tools/publish-app.mjs ninety-nine --sync --queue
+```
+
+## GitHub 儲存庫、分支、Pages 來源、正式網址
+- 目標儲存庫：`peterkuo/ninety-nine`（**待建倉**）
+- 本機分支：`main`（初始提交完成，工作區乾淨）
+- 正式網址（待發布）：`https://peterkuo.github.io/ninety-nine/`
+
+## 已測項目與結果、實機待測項目
+- 詳見 [AUDIT_REPORT.md](../AUDIT_REPORT.md)（靜態檢查 0/0、`verify.mjs` 16/16、Gate 1–6 全數 PASS）。
+- 待實機：iPhone Safari PWA 安裝版、Android Chrome 雙機跨網 WebRTC 實連與 90 秒重連視窗。
+
+## 已知限制與下一步
+- 次要 15 語系目前核心介面／按鈕／更新／署名皆已翻譯，部分較長規則說明段落與題庫標題先以英文備援，待轉正前補齊在地化長文。
+- 冷卻期結束後依上方「一鍵補發布指令」完成建倉、啟用 Pages 與 `webApps` 同步，並執行 `node tools/smoke.mjs --url https://peterkuo.github.io/ninety-nine/` 驗收正式站。

@@ -731,7 +731,20 @@
   }
 
   // ---- Record Codec (NINETYNINE-RECORD v1) ----
+  function canExportRecord(state) {
+    if (!state) return false;
+    const snap = state.initialSnap || state;
+    const isValidCard = c => Number.isInteger(c) && c >= 0 && c <= 51;
+    if (!Array.isArray(snap.hands) || !snap.hands.every(h => Array.isArray(h) && h.every(isValidCard))) return false;
+    if (!Array.isArray(snap.drawPile) || !snap.drawPile.every(isValidCard)) return false;
+    if (!Array.isArray(snap.discardPile) || !snap.discardPile.every(isValidCard)) return false;
+    return true;
+  }
+
   function exportRecord(state) {
+    if (!canExportRecord(state)) {
+      throw new Error('Cannot export record containing hidden or sealed cards');
+    }
     const snap = state.initialSnap || {
       rules: state.rules,
       total: state.total,
@@ -1123,6 +1136,7 @@
     makeVisibleState,
     sanitizeStateForPlayer: makeVisibleState,
     exportRecord,
+    canExportRecord,
     importRecord,
     createPuzzleState
   };

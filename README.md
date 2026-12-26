@@ -17,7 +17,7 @@ Play classic **Ninety-Nine** (`ninety-nine`), the beloved 2–6 player party sur
 - **Smart CRN AI (Lv.1–Lv.6) & Live `◎ Eval`**: Strictly isolated from hidden hands and draw order; uses card counting, hypergeometric bust probabilities, and zero-allocation Common Random Numbers (CRN) rollouts.
 - **Undo / Forward Iron Law**: Always granted freely vs AI; human-to-human games use request/accept/decline.
 - **Record Export / Paste Restore & 10 Endgame Puzzles**: Shareable `NINETYNINE-RECORD v1` text/file codec, 10 classic kill/rescue/swap puzzles, and standalone QR `<svg>` share dialog.
-- **Zero-Trust Online P2P**: 4-character room codes, QR invite links, up to 8 read-only spectators, and **257-bit SRA Mental Poker** encryption (Mode A initial deal + Mode B progressive draw-pile decryption + discard reshuffle + post-round proof verification).
+- **Online P2P & SRA Deck Verification**: 4-character room codes, QR invite links, up to 8 read-only spectators, host-managed rooms with **257-bit SRA deck encryption** and post-round integrity proof verification.
 - **18 Languages & Offline Single HTML**: Default English UI with 18 localized languages (including Arabic RTL) and a self-contained `offline.html` (`Ctrl+S` / `⌘S`).
 - **Casual & Free**: Virtual points only — no real money, deposits, or gambling.
 

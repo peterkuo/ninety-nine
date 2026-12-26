@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f4f1e8">
-  <meta name="description" content="Ninety-Nine — classic 2–6 player party survival card game with Taiwan &amp; Western rules, smart Lv.1–6 AI, key-card tracker, real-time evaluation, endgame puzzles, zero-trust Mental Poker P2P, and offline HTML.">
+  <meta name="description" content="Ninety-Nine — classic 2–6 player party survival card game with Taiwan &amp; Western rules, smart Lv.1–6 AI, key-card tracker, real-time evaluation, endgame puzzles, SRA-verified P2P, and offline HTML.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Ninety-Nine Card Game">
-  <meta property="og:description" content="Play 2–6 player Ninety-Nine with Taiwan &amp; Western variants, live 0→99 dial, action-card tracker, CRN Lv.1–6 AI, 10 endgame puzzles, and zero-trust Mental Poker P2P.">
+  <meta property="og:description" content="Play 2–6 player Ninety-Nine with Taiwan &amp; Western variants, live 0→99 dial, action-card tracker, CRN Lv.1–6 AI, 10 endgame puzzles, and SRA-verified P2P.">
   <title>Ninety-Nine Card Game</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
@@ -36,7 +36,7 @@
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Ninety-Nine</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v001 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
@@ -113,7 +113,11 @@
           <!-- Puzzle Goal Banner -->
           <div id="puzzleBanner" class="puzzle-banner" hidden>
             <span id="puzzleTitle"></span>
-            <button id="puzzleHintBtn" type="button" class="mini-btn" data-text="hint">Hint</button>
+            <div class="puzzle-banner-actions">
+              <button id="puzzleRetryBtn" type="button" class="mini-btn" data-text="retryPuzzle">Retry</button>
+              <button id="puzzleNextBtn" type="button" class="mini-btn" data-text="nextPuzzle">Next</button>
+              <button id="puzzleHintBtn" type="button" class="mini-btn" data-text="hint">Hint</button>
+            </div>
           </div>
 
           <!-- Contextual Sub-Choice Bar (10: +10/-10, Q: +20/-20, 5: Target, 7: Swap, A: +1/+11) -->
@@ -121,22 +125,24 @@
 
           <!-- Bottom Self Zone -->
           <div class="self-zone">
-            <div id="seatSelf" class="self-meta"></div>
+            <div class="self-header">
+              <div id="seatSelf" class="self-meta"></div>
+              <button id="sortBtn" type="button" class="mini-btn sort-pill" data-text="sortRank">Sort</button>
+            </div>
             <div id="playerHand" class="player-hand" role="group" aria-label="Your hand"></div>
 
-            <div class="hand-actions">
-              <button id="primaryActionBtn" type="button" class="act-btn primary" data-text="playBtn">Play</button>
-              <button id="hintBtn" type="button" class="act-btn" data-text="hint">Hint</button>
-              <button id="sortBtn" type="button" class="act-btn" data-text="sortRank">Sort</button>
-              <button id="clearSelBtn" type="button" class="act-btn subtle" data-text="deselect">Clear</button>
-            </div>
+            <div class="action-dock">
+              <div class="hand-actions">
+                <button id="primaryActionBtn" type="button" class="act-btn primary" data-text="playBtn">Play</button>
+                <button id="hintBtn" type="button" class="act-btn" data-text="hint">Hint</button>
+              </div>
 
-            <!-- Mobile-only quick toolbar (no need to switch tabs for Undo / Eval / New / Mode) -->
-            <div class="mobile-quick-bar" aria-label="Quick actions">
-              <button id="mUndoBtn" type="button" class="mq-btn" data-text="undoShort">↶ Undo</button>
-              <button id="mEvalBtn" type="button" class="mq-btn" aria-pressed="false" data-text="evalBtn">◎ Eval</button>
-              <button id="mNewBtn" type="button" class="mq-btn" data-text="newRound">↺ New</button>
-              <button id="mModeBtn" type="button" class="mq-btn" data-text="modeMenu">☰ Mode</button>
+              <!-- Mobile-only quick toolbar merged into single thumb row (>=44px tap targets) -->
+              <div class="mobile-quick-bar" aria-label="Quick actions">
+                <button id="mUndoBtn" type="button" class="mq-btn" data-text="undoShort">↶ Undo</button>
+                <button id="mEvalBtn" type="button" class="mq-btn" aria-pressed="false" data-text="evalBtn">◎ Eval</button>
+                <button id="mModeBtn" type="button" class="mq-btn" data-text="modeMenu">☰ Mode</button>
+              </div>
             </div>
           </div>
 
@@ -196,13 +202,16 @@
             <span id="trackerSummary" class="tracker-summary" dir="ltr"></span>
           </div>
           <div id="actionRemainBar" class="action-remain-bar"></div>
-          <div class="tracker-legend">
-            <span class="lg-item"><i class="lg-dot unseen"></i><span data-text="trackerLegendUnseen">Unseen</span></span>
-            <span class="lg-item" id="trackerLegendMineWrap"><i class="lg-dot mine"></i><span data-text="trackerLegendMine">Hand</span></span>
-            <span class="lg-item"><i class="lg-dot key"></i><span data-text="trackerLegendKey">Key Card</span></span>
-            <span class="lg-item"><i class="lg-dot played"></i><span data-text="trackerLegendPlayed">Played</span></span>
-          </div>
-          <div id="deckMatrix" class="deck-matrix" dir="ltr" aria-label="52-card matrix"></div>
+          <details id="deckMatrixWrap" class="deck-matrix-wrap">
+            <summary class="matrix-summary" data-text="trackerExpandMatrix">52-Card Full Matrix</summary>
+            <div class="tracker-legend">
+              <span class="lg-item"><i class="lg-dot unseen"></i><span data-text="trackerLegendUnseen">Unseen</span></span>
+              <span class="lg-item" id="trackerLegendMineWrap"><i class="lg-dot mine"></i><span data-text="trackerLegendMine">Hand</span></span>
+              <span class="lg-item"><i class="lg-dot key"></i><span data-text="trackerLegendKey">Key Card</span></span>
+              <span class="lg-item"><i class="lg-dot played"></i><span data-text="trackerLegendPlayed">Played</span></span>
+            </div>
+            <div id="deckMatrix" class="deck-matrix" dir="ltr" aria-label="52-card matrix"></div>
+          </details>
 
           <div class="card-head tracker-subhead">
             <h2 data-text="trackerByPlayer">Cards Played by Seat</h2>
@@ -277,6 +286,7 @@
           <button type="button" class="seg-btn active" data-mode="solo" data-text="modeSolo">Solo vs AI</button>
           <button type="button" class="seg-btn" data-mode="local" data-text="modeLocal">Pass &amp; Play</button>
           <button type="button" class="seg-btn" data-mode="p2p" data-text="modeP2P">Online P2P</button>
+          <button id="modePuzzlesBtn" type="button" class="seg-btn puzzle-entry-btn" data-text="puzzlesOpenBtn">10 Endgame Puzzles</button>
         </div>
         <div class="field-row">
           <label for="rPlayerCount" data-text="rulePlayerCount">Players</label>
@@ -298,7 +308,7 @@
           </select>
         </div>
         <div id="p2pLobbyBox" class="p2p-box" hidden>
-          <p class="hint-note" data-text="p2pCryptoNote">Zero-trust Mental Poker (SRA) deal + progressive draw pile + post-round proof. AI seats run transparently on the host device.</p>
+          <p class="hint-note" data-text="p2pCryptoNote">Host-managed room with SRA-encrypted deck &amp; post-round integrity proof. AI seats run on the host device.</p>
           <div class="p2p-row">
             <button id="createRoomBtn" type="button" class="act-btn primary" data-text="createRoom">Create Room</button>
             <input id="joinRoomInput" class="text-input room-input" type="text" maxlength="4" placeholder="ABCD" aria-label="Room code">
@@ -314,7 +324,7 @@
           </div>
           <div id="p2pRoomInfo" class="p2p-room-info" hidden></div>
           <div class="p2p-leave-row" id="p2pLeaveRow" hidden>
-            <button id="leaveToAiBtn" type="button" class="mini-btn" data-text="leaveToAi">Leave (Handover Keys to AI)</button>
+            <button id="leaveToAiBtn" type="button" class="mini-btn" data-text="leaveToAi">Leave (Let AI Take Over)</button>
             <button id="disconnectBtn" type="button" class="mini-btn" data-text="disconnect">Close Room</button>
           </div>
         </div>
@@ -348,7 +358,7 @@
           </label>
           <label class="field-check"><span data-text="ruleBelowZero">Below 0 (−10 / −20)</span>
             <select id="rBelowZero" class="ctrl-select">
-              <option value="clamp" selected data-text="bzClamp">Clamp to 0</option>
+              <option value="clamp" selected data-text="bzClamp">Stop at 0 (No Negative)</option>
               <option value="block" data-text="bzBlock">Disallow below 0</option>
             </select>
           </label>
@@ -369,10 +379,12 @@
             </select>
           </label>
           <label class="switch-row"><input id="fourColorToggle" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
+          <label class="switch-row"><input id="showBadgesToggle" type="checkbox" checked><span data-text="showBadges">Show card effect badges</span></label>
         </div>
       </div>
     </div>
     <div class="modal-actions">
+      <button id="modeNewRoundBtn" type="button" class="act-btn" data-text="newRound">↺ New</button>
       <button id="applyModeBtn" type="button" class="act-btn primary" data-text="applyStart">Apply &amp; Start</button>
       <button type="button" class="act-btn" data-close="modeDialog" data-text="cancel">Cancel</button>
     </div>
@@ -432,21 +444,6 @@
       <button id="close" type="button" class="icon-btn dialog-close" data-close="helpDialog" aria-label="Close">×</button>
     </div>
     <div class="dialog-scroll help-body">
-      <section class="help-pref">
-        <h3 data-text="appearance">Appearance</h3>
-        <div class="rules-grid">
-          <label class="field-check"><span data-text="feltTheme">Table felt</span>
-            <select id="helpFeltSelect" class="ctrl-select">
-              <option value="pine" data-text="feltPine">Pine Green</option>
-              <option value="linen" data-text="feltLinen">Warm Linen</option>
-              <option value="navy" data-text="feltNavy">Deep Navy</option>
-              <option value="dark" data-text="feltDark">Low-Glare Dark</option>
-            </select>
-          </label>
-          <label class="switch-row"><input id="helpFourColor" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
-        </div>
-      </section>
-
       <div class="help-sections" data-html-text="helpSections">
         <p data-text="helpPlay"></p>
         <p data-text="helpTaiwan"></p>
@@ -484,7 +481,7 @@
       <footer class="help-footer">
         <p data-text="author"></p>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-        <a id="feedbackLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/feedback/?app=ninety-nine&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report an issue / feedback</a>
+        <a id="feedbackLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/feedback/?app=ninety-nine&amp;v=v002&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report an issue / feedback</a>
         <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
       </footer>
     </div>

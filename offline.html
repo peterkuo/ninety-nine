@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f4f1e8">
-  <meta name="description" content="Ninety-Nine — classic 2–6 player party survival card game with Taiwan &amp; Western rules, smart Lv.1–6 AI, key-card tracker, real-time evaluation, endgame puzzles, zero-trust Mental Poker P2P, and offline HTML.">
+  <meta name="description" content="Ninety-Nine — classic 2–6 player party survival card game with Taiwan &amp; Western rules, smart Lv.1–6 AI, key-card tracker, real-time evaluation, endgame puzzles, SRA-verified P2P, and offline HTML.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Ninety-Nine Card Game">
-  <meta property="og:description" content="Play 2–6 player Ninety-Nine with Taiwan &amp; Western variants, live 0→99 dial, action-card tracker, CRN Lv.1–6 AI, 10 endgame puzzles, and zero-trust Mental Poker P2P.">
+  <meta property="og:description" content="Play 2–6 player Ninety-Nine with Taiwan &amp; Western variants, live 0→99 dial, action-card tracker, CRN Lv.1–6 AI, 10 endgame puzzles, and SRA-verified P2P.">
   <title>Ninety-Nine Card Game</title>
   <meta name="robots" content="noindex">
   <style>
@@ -490,6 +490,13 @@ html[data-felt="linen"] .dir-badge.ccw { color: #7a4b00; }
   background: var(--felt-chip);
   border: 1px solid var(--gold);
   font-size: 0.78rem;
+  flex-wrap: wrap;
+}
+.puzzle-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
 }
 
 /* Action Sub-Choice Bar (10: +10/-10, Q: +20/-20, 5: Pick Target, 7: Swap, A: +1/+11) */
@@ -539,14 +546,32 @@ html[data-felt="linen"] .choice-prompt { color: #6e4500; }
 
 /* Self Zone */
 .self-zone { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.self-meta {
+.self-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+.self-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
   gap: 8px;
   min-height: 28px;
-  flex-wrap: wrap;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  overflow: hidden;
 }
+.sort-pill {
+  flex-shrink: 0;
+  background: var(--felt-chip);
+  color: var(--felt-ink);
+  border-color: var(--felt-border);
+}
+.sort-pill:hover { background: rgba(255, 255, 255, 0.18); }
+html[data-felt="linen"] .sort-pill:hover { background: rgba(44, 42, 38, 0.12); }
 .self-chip {
   display: inline-flex;
   align-items: center;
@@ -641,6 +666,13 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
 }
 
+.action-dock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+}
 .hand-actions {
   display: flex;
   align-items: center;
@@ -660,34 +692,44 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
   cursor: pointer;
   white-space: nowrap;
   min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.act-btn.primary { background: #e9f2ec; color: #1f3b2f; border-color: #9bbca9; }
-.table-felt .act-btn.primary { background: #f4f1e8; color: #213c32; border-color: #fff; }
-.table-felt .act-btn.bust-danger { background: #c0392b; color: #fff; border-color: #ff9c91; }
+.act-btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .table-felt .act-btn { background: rgba(251, 249, 244, 0.92); color: #2c2a26; }
+.table-felt .act-btn.primary {
+  background: #38574a;
+  color: #fbf9f4;
+  border: 1.5px solid #9fd4b6;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+}
+.table-felt .act-btn.primary:not(:disabled):hover { background: #2f4b3f; }
+.table-felt .act-btn.bust-danger { background: #c0392b; color: #fff; border-color: #ff9c91; }
 .act-btn.subtle { opacity: 0.88; }
 .act-btn:disabled { opacity: 0.42; cursor: not-allowed; }
 .act-btn.large { min-height: 52px; padding: 0 24px; font-size: 1rem; }
 
 .mobile-quick-bar {
   display: none;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
   gap: 4px;
-  margin-top: 2px;
+  min-width: 0;
 }
 .mq-btn {
-  min-height: 36px;
+  min-height: var(--tap-min);
+  min-width: var(--tap-min);
   padding: 0 4px;
-  border-radius: 8px;
+  border-radius: 10px;
   border: 1px solid var(--felt-border);
   background: var(--felt-chip);
   color: var(--felt-ink);
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  flex: 1 1 0;
 }
 .mq-btn[aria-pressed="true"] {
   background: #e9f2ec;
@@ -695,6 +737,11 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
   border-color: #86cca0;
 }
 .mq-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.armed-confirm {
+  background: #fcebe9 !important;
+  color: #8f2219 !important;
+  border-color: #c0392b !important;
+}
 
 /* Right Column Sidebar */
 .pane-side {
@@ -814,6 +861,28 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
 }
 .key-pill.hot { border-color: #c0352a; background: #fff5f4; color: #8f2219; }
 .key-pill.zero { opacity: 0.42; }
+
+.deck-matrix-wrap {
+  margin-bottom: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  padding: 4px 6px;
+}
+.matrix-summary {
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent);
+  padding: 2px 2px 4px;
+  user-select: none;
+}
+.puzzle-entry-btn {
+  border-color: var(--gold);
+  background: #fdf8e7;
+  color: #6b4b09;
+}
+.puzzle-entry-btn:hover { background: #f8edcb; }
 
 .tracker-legend {
   display: flex;
@@ -1268,7 +1337,11 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
   .deck-matrix { grid-template-columns: 15px repeat(13, minmax(0, 1fr)); gap: 1px; }
   .dm-head, .dm-suit, .dm-cell, .dm-rem { font-size: 0.62rem; min-height: 22px; }
   .mobile-tabs { display: grid; }
-  .mobile-quick-bar { display: grid; }
+  .action-dock { display: flex; align-items: stretch; gap: 4px; width: 100%; }
+  .hand-actions { display: flex; flex: 1.45 1 0; gap: 4px; min-width: 0; }
+  .mobile-quick-bar { display: flex; flex: 2.05 1 0; gap: 4px; margin-top: 0; min-width: 0; }
+  .hand-actions .act-btn.primary { flex: 1.35 1 0; }
+  .hand-actions .act-btn:not(.primary) { flex: 0.9 1 0; }
 
   .table-felt { padding: 6px; border-radius: 10px; gap: 5px; }
   .opp-seats { gap: 4px; min-height: 36px; }
@@ -1321,7 +1394,7 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Ninety-Nine</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v001 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
@@ -1398,7 +1471,11 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
           <!-- Puzzle Goal Banner -->
           <div id="puzzleBanner" class="puzzle-banner" hidden>
             <span id="puzzleTitle"></span>
-            <button id="puzzleHintBtn" type="button" class="mini-btn" data-text="hint">Hint</button>
+            <div class="puzzle-banner-actions">
+              <button id="puzzleRetryBtn" type="button" class="mini-btn" data-text="retryPuzzle">Retry</button>
+              <button id="puzzleNextBtn" type="button" class="mini-btn" data-text="nextPuzzle">Next</button>
+              <button id="puzzleHintBtn" type="button" class="mini-btn" data-text="hint">Hint</button>
+            </div>
           </div>
 
           <!-- Contextual Sub-Choice Bar (10: +10/-10, Q: +20/-20, 5: Target, 7: Swap, A: +1/+11) -->
@@ -1406,22 +1483,24 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
 
           <!-- Bottom Self Zone -->
           <div class="self-zone">
-            <div id="seatSelf" class="self-meta"></div>
+            <div class="self-header">
+              <div id="seatSelf" class="self-meta"></div>
+              <button id="sortBtn" type="button" class="mini-btn sort-pill" data-text="sortRank">Sort</button>
+            </div>
             <div id="playerHand" class="player-hand" role="group" aria-label="Your hand"></div>
 
-            <div class="hand-actions">
-              <button id="primaryActionBtn" type="button" class="act-btn primary" data-text="playBtn">Play</button>
-              <button id="hintBtn" type="button" class="act-btn" data-text="hint">Hint</button>
-              <button id="sortBtn" type="button" class="act-btn" data-text="sortRank">Sort</button>
-              <button id="clearSelBtn" type="button" class="act-btn subtle" data-text="deselect">Clear</button>
-            </div>
+            <div class="action-dock">
+              <div class="hand-actions">
+                <button id="primaryActionBtn" type="button" class="act-btn primary" data-text="playBtn">Play</button>
+                <button id="hintBtn" type="button" class="act-btn" data-text="hint">Hint</button>
+              </div>
 
-            <!-- Mobile-only quick toolbar (no need to switch tabs for Undo / Eval / New / Mode) -->
-            <div class="mobile-quick-bar" aria-label="Quick actions">
-              <button id="mUndoBtn" type="button" class="mq-btn" data-text="undoShort">↶ Undo</button>
-              <button id="mEvalBtn" type="button" class="mq-btn" aria-pressed="false" data-text="evalBtn">◎ Eval</button>
-              <button id="mNewBtn" type="button" class="mq-btn" data-text="newRound">↺ New</button>
-              <button id="mModeBtn" type="button" class="mq-btn" data-text="modeMenu">☰ Mode</button>
+              <!-- Mobile-only quick toolbar merged into single thumb row (>=44px tap targets) -->
+              <div class="mobile-quick-bar" aria-label="Quick actions">
+                <button id="mUndoBtn" type="button" class="mq-btn" data-text="undoShort">↶ Undo</button>
+                <button id="mEvalBtn" type="button" class="mq-btn" aria-pressed="false" data-text="evalBtn">◎ Eval</button>
+                <button id="mModeBtn" type="button" class="mq-btn" data-text="modeMenu">☰ Mode</button>
+              </div>
             </div>
           </div>
 
@@ -1481,13 +1560,16 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
             <span id="trackerSummary" class="tracker-summary" dir="ltr"></span>
           </div>
           <div id="actionRemainBar" class="action-remain-bar"></div>
-          <div class="tracker-legend">
-            <span class="lg-item"><i class="lg-dot unseen"></i><span data-text="trackerLegendUnseen">Unseen</span></span>
-            <span class="lg-item" id="trackerLegendMineWrap"><i class="lg-dot mine"></i><span data-text="trackerLegendMine">Hand</span></span>
-            <span class="lg-item"><i class="lg-dot key"></i><span data-text="trackerLegendKey">Key Card</span></span>
-            <span class="lg-item"><i class="lg-dot played"></i><span data-text="trackerLegendPlayed">Played</span></span>
-          </div>
-          <div id="deckMatrix" class="deck-matrix" dir="ltr" aria-label="52-card matrix"></div>
+          <details id="deckMatrixWrap" class="deck-matrix-wrap">
+            <summary class="matrix-summary" data-text="trackerExpandMatrix">52-Card Full Matrix</summary>
+            <div class="tracker-legend">
+              <span class="lg-item"><i class="lg-dot unseen"></i><span data-text="trackerLegendUnseen">Unseen</span></span>
+              <span class="lg-item" id="trackerLegendMineWrap"><i class="lg-dot mine"></i><span data-text="trackerLegendMine">Hand</span></span>
+              <span class="lg-item"><i class="lg-dot key"></i><span data-text="trackerLegendKey">Key Card</span></span>
+              <span class="lg-item"><i class="lg-dot played"></i><span data-text="trackerLegendPlayed">Played</span></span>
+            </div>
+            <div id="deckMatrix" class="deck-matrix" dir="ltr" aria-label="52-card matrix"></div>
+          </details>
 
           <div class="card-head tracker-subhead">
             <h2 data-text="trackerByPlayer">Cards Played by Seat</h2>
@@ -1562,6 +1644,7 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
           <button type="button" class="seg-btn active" data-mode="solo" data-text="modeSolo">Solo vs AI</button>
           <button type="button" class="seg-btn" data-mode="local" data-text="modeLocal">Pass &amp; Play</button>
           <button type="button" class="seg-btn" data-mode="p2p" data-text="modeP2P">Online P2P</button>
+          <button id="modePuzzlesBtn" type="button" class="seg-btn puzzle-entry-btn" data-text="puzzlesOpenBtn">10 Endgame Puzzles</button>
         </div>
         <div class="field-row">
           <label for="rPlayerCount" data-text="rulePlayerCount">Players</label>
@@ -1583,7 +1666,7 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
           </select>
         </div>
         <div id="p2pLobbyBox" class="p2p-box" hidden>
-          <p class="hint-note" data-text="p2pCryptoNote">Zero-trust Mental Poker (SRA) deal + progressive draw pile + post-round proof. AI seats run transparently on the host device.</p>
+          <p class="hint-note" data-text="p2pCryptoNote">Host-managed room with SRA-encrypted deck &amp; post-round integrity proof. AI seats run on the host device.</p>
           <div class="p2p-row">
             <button id="createRoomBtn" type="button" class="act-btn primary" data-text="createRoom">Create Room</button>
             <input id="joinRoomInput" class="text-input room-input" type="text" maxlength="4" placeholder="ABCD" aria-label="Room code">
@@ -1599,7 +1682,7 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
           </div>
           <div id="p2pRoomInfo" class="p2p-room-info" hidden></div>
           <div class="p2p-leave-row" id="p2pLeaveRow" hidden>
-            <button id="leaveToAiBtn" type="button" class="mini-btn" data-text="leaveToAi">Leave (Handover Keys to AI)</button>
+            <button id="leaveToAiBtn" type="button" class="mini-btn" data-text="leaveToAi">Leave (Let AI Take Over)</button>
             <button id="disconnectBtn" type="button" class="mini-btn" data-text="disconnect">Close Room</button>
           </div>
         </div>
@@ -1633,7 +1716,7 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
           </label>
           <label class="field-check"><span data-text="ruleBelowZero">Below 0 (−10 / −20)</span>
             <select id="rBelowZero" class="ctrl-select">
-              <option value="clamp" selected data-text="bzClamp">Clamp to 0</option>
+              <option value="clamp" selected data-text="bzClamp">Stop at 0 (No Negative)</option>
               <option value="block" data-text="bzBlock">Disallow below 0</option>
             </select>
           </label>
@@ -1654,10 +1737,12 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
             </select>
           </label>
           <label class="switch-row"><input id="fourColorToggle" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
+          <label class="switch-row"><input id="showBadgesToggle" type="checkbox" checked><span data-text="showBadges">Show card effect badges</span></label>
         </div>
       </div>
     </div>
     <div class="modal-actions">
+      <button id="modeNewRoundBtn" type="button" class="act-btn" data-text="newRound">↺ New</button>
       <button id="applyModeBtn" type="button" class="act-btn primary" data-text="applyStart">Apply &amp; Start</button>
       <button type="button" class="act-btn" data-close="modeDialog" data-text="cancel">Cancel</button>
     </div>
@@ -1717,21 +1802,6 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
       <button id="close" type="button" class="icon-btn dialog-close" data-close="helpDialog" aria-label="Close">×</button>
     </div>
     <div class="dialog-scroll help-body">
-      <section class="help-pref">
-        <h3 data-text="appearance">Appearance</h3>
-        <div class="rules-grid">
-          <label class="field-check"><span data-text="feltTheme">Table felt</span>
-            <select id="helpFeltSelect" class="ctrl-select">
-              <option value="pine" data-text="feltPine">Pine Green</option>
-              <option value="linen" data-text="feltLinen">Warm Linen</option>
-              <option value="navy" data-text="feltNavy">Deep Navy</option>
-              <option value="dark" data-text="feltDark">Low-Glare Dark</option>
-            </select>
-          </label>
-          <label class="switch-row"><input id="helpFourColor" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
-        </div>
-      </section>
-
       <div class="help-sections" data-html-text="helpSections">
         <p data-text="helpPlay"></p>
         <p data-text="helpTaiwan"></p>
@@ -1767,7 +1837,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
-        <a id="feedbackLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/feedback/?app=ninety-nine&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report an issue / feedback</a>
+        <a id="feedbackLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/feedback/?app=ninety-nine&amp;v=v002&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report an issue / feedback</a>
         <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
       </footer>
     </div>
@@ -1788,7 +1858,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1928,14 +1998,14 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) deal + progressive draw pile + post-round proof. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "Host-managed room with SRA-encrypted deck & post-round integrity proof. AI seats run on the host device.",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
     "transportWebrtc": "WebRTC (PeerJS Cloud)",
     "transportLocal": "Same-Browser Tabs",
-    "leaveToAi": "Leave (Handover to AI)",
+    "leaveToAi": "Leave (Let AI Take Over)",
     "disconnect": "Close Room",
     "ruleVariants": "Rule Variants",
     "presetTaiwan": "Taiwan",
@@ -1951,7 +2021,7 @@ const messages = {
     "lives1": "1 Life (Knockout)",
     "lives3": "3 Lives (Tokens)",
     "ruleBelowZero": "Below 0 (−10 / −20)",
-    "bzClamp": "Clamp to 0",
+    "bzClamp": "Stop at 0 (No Negative)",
     "bzBlock": "Block below 0",
     "ruleSwapSeven": "7 = Swap Hand (Crazy)",
     "ruleRev2pSkip": "2P: 4 acts as Skip",
@@ -2016,7 +2086,7 @@ const messages = {
     "helpWestern": "**Western Classic:** **A** = **+1/+11**, **4** reverses, **9** passes, **10** = **−10**, **J/Q** = **+10**, **K** = **99**. Switch presets or toggle 4/5 cards, 1/3 lives, and clamp-at-0 anytime under **☰ Mode**.",
     "helpUndo": "**Undo Rule:** Against AI, **↶ Undo** is always granted. Among humans (Pass & Play / P2P), undo sends a **request** requiring acceptance.",
     "helpEval": "**Key-Card Tracker & ◎ Eval:** Track remaining **♠A, 4, 5, 10, J, Q, K** cards in the 4×13 matrix. Enable **◎ Eval** for survival odds, recommended plays, and target suggestions using strictly public info + your hand.",
-    "helpCrypto": "**Mental Poker P2P:** Online rooms use **257-bit SRA commutative encryption** for zero-trust dealing, progressive draw-pile decryption, post-round proof verification, 4-char room codes, and up to 8 read-only spectators.",
+    "helpCrypto": "**Online P2P & Fair-Deal Proof:** Online rooms use host-relayed dealing with **257-bit SRA deck encryption** and post-round integrity verification, 4-char room codes, and up to 8 read-only spectators.",
     "helpLeisure": "**Free Casual Play:** All scores are virtual points only — zero real money, deposits, or gambling.",
     "fatalTitle": "Unexpected error",
     "resetAndReload": "Reset & Refresh",
@@ -2060,7 +2130,16 @@ const messages = {
     "pzTitle10": "10. Stealth 2-to-99 Kill",
     "pzDesc10": "Reach 99 without burning your King!",
     "pzGoal10": "Save ♠K while hitting 99",
-    "pzHint10": "Play ♣2 (97+2=99) to trap West and keep ♠K!"
+    "pzHint10": "Play ♣2 (97+2=99) to trap West and keep ♠K!",
+    "retryPuzzle": "Retry",
+    "nextPuzzle": "Next",
+    "confirmNewRound": "Tap ↺ New again to restart this round.",
+    "confirmResetScore": "Tap Reset again to clear scores.",
+    "p2pRecordUnavailable": "Live P2P rounds have hidden cards and cannot be exported as a full replay record. You can still paste a saved Solo record below to load.",
+    "trackerExpandMatrix": "52-Card Full Matrix",
+    "showBadges": "Show card effect badges",
+    "shareBattleReport": "{name} won Ninety-Nine ({rule}) in {moves} plays! Challenge this ruleset:",
+    "puzzlesOpenBtn": "10 Endgame Puzzles"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -2196,14 +2275,14 @@ const messages = {
     "assistOff": "關閉",
     "assistAll": "全員可用",
     "assistSeat0": "僅 1 號位",
-    "p2pCryptoNote": "零信任 Mental Poker（SRA）發牌＋逐張解密牌庫＋局後驗牌。AI 座位由房主端透明代算。",
+    "p2pCryptoNote": "由房主開房發牌，搭配 SRA 加密牌堆與局後防篡改驗證。AI 座位由房主端代算。",
     "createRoom": "建立房間",
     "joinRoom": "加入",
     "spectate": "觀戰",
     "transportLabel": "連線方式",
     "transportWebrtc": "WebRTC（PeerJS 雲端）",
     "transportLocal": "同瀏覽器分頁",
-    "leaveToAi": "離開並交由 AI 接手",
+    "leaveToAi": "離桌並由 AI 接手",
     "disconnect": "關閉房間",
     "ruleVariants": "變體規則",
     "presetTaiwan": "台灣主流",
@@ -2219,7 +2298,7 @@ const messages = {
     "lives1": "1 命淘汰制",
     "lives3": "3 命生存制",
     "ruleBelowZero": "低於 0 處理（−10／−20）",
-    "bzClamp": "夾在 0",
+    "bzClamp": "停在 0（不倒扣）",
     "bzBlock": "不可低於 0",
     "ruleSwapSeven": "7＝指定換牌（瘋狂版）",
     "ruleRev2pSkip": "2 人局：4 視同跳過",
@@ -2284,7 +2363,7 @@ const messages = {
     "helpWestern": "**歐美經典規則：** **A**＝+1／+11、**4** 迴轉、**9** Pass、**10**＝−10、**J／Q**＝+10、**K**＝99。所有規則（4/5 張、1/3 命、負數夾 0）皆收進 **☰ 模式** 並全鏈路同步。",
     "helpUndo": "**悔棋鐵律：** 對戰電腦隨時無條件同意 **↶ 悔棋**；真人之間（同機／P2P）採請求→同意／拒絕制。統一使用「悔棋 │ 前進」。",
     "helpEval": "**記牌與 ◎ 評估：** 4×13 矩陣高亮未見的關鍵保命／功能牌（**♠A、4、5、10、J、Q、K**）。開啟 **◎ 評估** 顯示生存機率、推薦出牌與 5 號指定目標（僅依公開資訊＋自身手牌）。",
-    "helpCrypto": "**加密 P2P 對戰：** 支援 4 碼房號、QR Code 與最多 8 人唯讀觀戰，採用 **257-bit SRA** 加密發牌＋逐張解密牌庫＋局後驗牌。",
+    "helpCrypto": "**線上對戰與防篡改驗證：** 線上房間由房主託管發牌，搭配 **257-bit SRA 加密牌堆**與局後防篡改驗證，支援 4 碼房號邀請與最多 8 人唯讀觀戰。",
     "helpLeisure": "**純休閒娛樂：** 僅計虛擬積分，嚴禁任何真實金錢、儲值或賭博行為。",
     "fatalTitle": "發生預期外錯誤",
     "resetAndReload": "重設並重新載入",
@@ -2328,7 +2407,16 @@ const messages = {
     "pzTitle10": "10. 隱蔽 2 點絕殺省 K",
     "pzDesc10": "97 點別急著交 K，用 2 偷殺！",
     "pzGoal10": "省下 ♠K 仍拉滿 99",
-    "pzHint10": "打出 ♣2（97+2=99）既送敵又保留 ♠K！"
+    "pzHint10": "打出 ♣2（97+2=99）既送敵又保留 ♠K！",
+    "retryPuzzle": "重試本題",
+    "nextPuzzle": "下一題",
+    "confirmNewRound": "再點一次「新一局」確認重新開局。",
+    "confirmResetScore": "再點一次「歸零」確認清除戰績。",
+    "p2pRecordUnavailable": "線上對戰含未公開暗牌，無法匯出完整復盤牌譜；你仍可在下方貼上單機牌譜進行還原。",
+    "trackerExpandMatrix": "展開 52 張全表",
+    "showBadges": "顯示手牌功能角標",
+    "shareBattleReport": "{name} 在九九（{rule}）第 {moves} 手勝出！點連結挑戰同副規則：",
+    "puzzlesOpenBtn": "10 道經典殘局"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -2464,14 +2552,14 @@ const messages = {
     "assistOff": "关闭",
     "assistAll": "全员可用",
     "assistSeat0": "仅 1 号位",
-    "p2pCryptoNote": "零信任 Mental Poker（SRA）发牌＋逐张解密牌堆＋局后验牌。AI 座位由房主端透明代算。",
+    "p2pCryptoNote": "由房主开房发牌，搭配 SRA 加密牌堆与局后防篡改验证。AI 座位由房主端代算。",
     "createRoom": "创建房间",
     "joinRoom": "加入",
     "spectate": "观战",
     "transportLabel": "连接方式",
     "transportWebrtc": "WebRTC（PeerJS 云端）",
     "transportLocal": "同浏览器标签页",
-    "leaveToAi": "离开并交由 AI 接手",
+    "leaveToAi": "离桌并由 AI 接手",
     "disconnect": "关闭房间",
     "ruleVariants": "变体规则",
     "presetTaiwan": "台湾主流",
@@ -2487,7 +2575,7 @@ const messages = {
     "lives1": "1 命淘汰制",
     "lives3": "3 命生存制",
     "ruleBelowZero": "低于 0 处理（−10／−20）",
-    "bzClamp": "夹在 0",
+    "bzClamp": "停在 0（不倒扣）",
     "bzBlock": "不可低于 0",
     "ruleSwapSeven": "7＝指定换牌（疯狂版）",
     "ruleRev2pSkip": "2 人局：4 视同跳过",
@@ -2552,7 +2640,7 @@ const messages = {
     "helpWestern": "**欧美经典规则：** **A**＝+1/+11、**4** 反转、**9** Pass、**10**＝−10、**J/Q**＝+10、**K**＝99。所有变体均可于 **☰ 模式** 切换。",
     "helpUndo": "**悔棋铁律：** 对电脑随时无条件同意 **↶ 悔棋**；真人间采用请求→同意／拒绝制。统一使用“悔棋 │ 前进”。",
     "helpEval": "**记牌与 ◎ 评估：** 4×13 矩阵高亮未见功能牌（**♠A、4、5、10、J、Q、K**）。开启 **◎ 评估** 查看生存概率与推荐出牌。",
-    "helpCrypto": "**加密 P2P 对战：** 4 位房号、二维码与最多 8 人只读观战，采用 **257-bit SRA** 加密发牌＋逐张解密牌堆＋局后验牌。",
+    "helpCrypto": "**线上对战与防篡改验证：** 线上房间由房主托管发牌，搭配 **257-bit SRA 加密牌堆**与局后防篡改验证，支持 4 码房号邀请与最多 8 人只读观战。",
     "helpLeisure": "**纯休闲娱乐：** 仅计虚拟积分，严禁真钱、充值或赌博。",
     "fatalTitle": "发生意外错误",
     "resetAndReload": "重置并刷新",
@@ -2596,7 +2684,16 @@ const messages = {
     "pzTitle10": "10. 隐蔽 2 点绝杀省 K",
     "pzDesc10": "97 点用 2 偷杀省下 K！",
     "pzGoal10": "省下 ♠K 拉满 99",
-    "pzHint10": "打出 ♣2（97+2=99）！"
+    "pzHint10": "打出 ♣2（97+2=99）！",
+    "retryPuzzle": "重试本题",
+    "nextPuzzle": "下一题",
+    "confirmNewRound": "再点一次「新一局」确认重新开局。",
+    "confirmResetScore": "再点一次「归零」确认清除战绩。",
+    "p2pRecordUnavailable": "线上对战含未公开暗牌，无法导出完整复盘牌谱；你仍可在下方粘贴单机牌谱进行还原。",
+    "trackerExpandMatrix": "展开 52 张全表",
+    "showBadges": "显示手牌功能角标",
+    "shareBattleReport": "{name} 在九九（{rule}）第 {moves} 手胜出！点链接挑战同副规则：",
+    "puzzlesOpenBtn": "10 道经典残局"
   },
   "ja": {
     "name": "日本語",
@@ -2732,14 +2829,14 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) deal + progressive draw pile + post-round proof. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "Host-managed room with SRA-encrypted deck & post-round integrity proof. AI seats run on the host device.",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
     "transportWebrtc": "WebRTC (PeerJS Cloud)",
     "transportLocal": "Same-Browser Tabs",
-    "leaveToAi": "Leave (Handover to AI)",
+    "leaveToAi": "退出（AI に引き継ぐ）",
     "disconnect": "Close Room",
     "ruleVariants": "Rule Variants",
     "presetTaiwan": "台湾ルール",
@@ -2755,7 +2852,7 @@ const messages = {
     "lives1": "1 Life (Knockout)",
     "lives3": "3 Lives (Tokens)",
     "ruleBelowZero": "Below 0 (−10 / −20)",
-    "bzClamp": "Clamp to 0",
+    "bzClamp": "0 で止める",
     "bzBlock": "Block below 0",
     "ruleSwapSeven": "7 = Swap Hand (Crazy)",
     "ruleRev2pSkip": "2P: 4 acts as Skip",
@@ -2820,7 +2917,7 @@ const messages = {
     "helpWestern": "**Western Classic:** **A** = **+1/+11**, **4** reverses, **9** passes, **10** = **−10**, **J/Q** = **+10**, **K** = **99**. Switch presets or toggle 4/5 cards, 1/3 lives, and clamp-at-0 anytime under **☰ Mode**.",
     "helpUndo": "**Undo Rule:** Against AI, **↶ Undo** is always granted. Among humans (Pass & Play / P2P), undo sends a **request** requiring acceptance.",
     "helpEval": "**Key-Card Tracker & ◎ Eval:** Track remaining **♠A, 4, 5, 10, J, Q, K** cards in the 4×13 matrix. Enable **◎ Eval** for survival odds, recommended plays, and target suggestions using strictly public info + your hand.",
-    "helpCrypto": "**Mental Poker P2P:** Online rooms use **257-bit SRA commutative encryption** for zero-trust dealing, progressive draw-pile decryption, post-round proof verification, 4-char room codes, and up to 8 read-only spectators.",
+    "helpCrypto": "**Online P2P & Fair-Deal Proof:** Online rooms use host-relayed dealing with **257-bit SRA deck encryption** and post-round integrity verification, 4-char room codes, and up to 8 read-only spectators.",
     "helpLeisure": "**Free Casual Play:** All scores are virtual points only — zero real money, deposits, or gambling.",
     "fatalTitle": "Unexpected error",
     "resetAndReload": "Reset & Refresh",
@@ -2864,7 +2961,16 @@ const messages = {
     "pzTitle10": "10. Stealth 2-to-99 Kill",
     "pzDesc10": "Reach 99 without burning your King!",
     "pzGoal10": "Save ♠K while hitting 99",
-    "pzHint10": "Play ♣2 (97+2=99) to trap West and keep ♠K!"
+    "pzHint10": "Play ♣2 (97+2=99) to trap West and keep ♠K!",
+    "retryPuzzle": "やり直す",
+    "nextPuzzle": "次へ",
+    "confirmNewRound": "もう一度押すと新しい局を開始します。",
+    "confirmResetScore": "もう一度押すとスコアをリセットします。",
+    "p2pRecordUnavailable": "Live P2P rounds have hidden cards and cannot be exported as a full replay record. You can still paste a saved Solo record below to load.",
+    "trackerExpandMatrix": "52 枚全表を開く",
+    "showBadges": "カード効果バッジを表示",
+    "shareBattleReport": "{name} won Ninety-Nine ({rule}) in {moves} plays! Challenge this ruleset:",
+    "puzzlesOpenBtn": "10 題の詰み問題"
   },
   "ko": {
     "name": "한국어",
@@ -3000,14 +3106,14 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) deal + progressive draw pile + post-round proof. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "Host-managed room with SRA-encrypted deck & post-round integrity proof. AI seats run on the host device.",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
     "transportWebrtc": "WebRTC (PeerJS Cloud)",
     "transportLocal": "Same-Browser Tabs",
-    "leaveToAi": "Leave (Handover to AI)",
+    "leaveToAi": "나가기 (AI 대체)",
     "disconnect": "Close Room",
     "ruleVariants": "Rule Variants",
     "presetTaiwan": "대만 규칙",
@@ -3023,7 +3129,7 @@ const messages = {
     "lives1": "1 Life (Knockout)",
     "lives3": "3 Lives (Tokens)",
     "ruleBelowZero": "Below 0 (−10 / −20)",
-    "bzClamp": "Clamp to 0",
+    "bzClamp": "0에서 멈춤",
     "bzBlock": "Block below 0",
     "ruleSwapSeven": "7 = Swap Hand (Crazy)",
     "ruleRev2pSkip": "2P: 4 acts as Skip",
@@ -3088,7 +3194,7 @@ const messages = {
     "helpWestern": "**Western Classic:** **A** = **+1/+11**, **4** reverses, **9** passes, **10** = **−10**, **J/Q** = **+10**, **K** = **99**. Switch presets or toggle 4/5 cards, 1/3 lives, and clamp-at-0 anytime under **☰ Mode**.",
     "helpUndo": "**Undo Rule:** Against AI, **↶ Undo** is always granted. Among humans (Pass & Play / P2P), undo sends a **request** requiring acceptance.",
     "helpEval": "**Key-Card Tracker & ◎ Eval:** Track remaining **♠A, 4, 5, 10, J, Q, K** cards in the 4×13 matrix. Enable **◎ Eval** for survival odds, recommended plays, and target suggestions using strictly public info + your hand.",
-    "helpCrypto": "**Mental Poker P2P:** Online rooms use **257-bit SRA commutative encryption** for zero-trust dealing, progressive draw-pile decryption, post-round proof verification, 4-char room codes, and up to 8 read-only spectators.",
+    "helpCrypto": "**Online P2P & Fair-Deal Proof:** Online rooms use host-relayed dealing with **257-bit SRA deck encryption** and post-round integrity verification, 4-char room codes, and up to 8 read-only spectators.",
     "helpLeisure": "**Free Casual Play:** All scores are virtual points only — zero real money, deposits, or gambling.",
     "fatalTitle": "Unexpected error",
     "resetAndReload": "Reset & Refresh",
@@ -3132,7 +3238,16 @@ const messages = {
     "pzTitle10": "10. Stealth 2-to-99 Kill",
     "pzDesc10": "Reach 99 without burning your King!",
     "pzGoal10": "Save ♠K while hitting 99",
-    "pzHint10": "Play ♣2 (97+2=99) to trap West and keep ♠K!"
+    "pzHint10": "Play ♣2 (97+2=99) to trap West and keep ♠K!",
+    "retryPuzzle": "다시 시도",
+    "nextPuzzle": "다음",
+    "confirmNewRound": "한 번 더 눌러 새 라운드를 시작하세요.",
+    "confirmResetScore": "한 번 더 눌러 점수를 초기화하세요.",
+    "p2pRecordUnavailable": "Live P2P rounds have hidden cards and cannot be exported as a full replay record. You can still paste a saved Solo record below to load.",
+    "trackerExpandMatrix": "52장 전체 표 보기",
+    "showBadges": "카드 효과 배지 표시",
+    "shareBattleReport": "{name} won Ninety-Nine ({rule}) in {moves} plays! Challenge this ruleset:",
+    "puzzlesOpenBtn": "10개 엔드게임 퍼즐"
   },
   "es": {
     "name": "Español",
@@ -3268,14 +3383,14 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) deal + progressive draw pile + post-round proof. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "Host-managed room with SRA-encrypted deck & post-round integrity proof. AI seats run on the host device.",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
     "transportWebrtc": "WebRTC (PeerJS Cloud)",
     "transportLocal": "Same-Browser Tabs",
-    "leaveToAi": "Leave (Handover to AI)",
+    "leaveToAi": "Salir (IA toma el control)",
     "disconnect": "Close Room",
     "ruleVariants": "Rule Variants",
     "presetTaiwan": "Taiwán",
@@ -3291,7 +3406,7 @@ const messages = {
     "lives1": "1 Life (Knockout)",
     "lives3": "3 Lives (Tokens)",
     "ruleBelowZero": "Below 0 (−10 / −20)",
-    "bzClamp": "Clamp to 0",
+    "bzClamp": "Detener en 0",
     "bzBlock": "Block below 0",
     "ruleSwapSeven": "7 = Swap Hand (Crazy)",
     "ruleRev2pSkip": "2P: 4 acts as Skip",
@@ -3356,7 +3471,7 @@ const messages = {
     "helpWestern": "**Western Classic:** **A** = **+1/+11**, **4** reverses, **9** passes, **10** = **−10**, **J/Q** = **+10**, **K** = **99**. Switch presets or toggle 4/5 cards, 1/3 lives, and clamp-at-0 anytime under **☰ Mode**.",
     "helpUndo": "**Undo Rule:** Against AI, **↶ Undo** is always granted. Among humans (Pass & Play / P2P), undo sends a **request** requiring acceptance.",
     "helpEval": "**Key-Card Tracker & ◎ Eval:** Track remaining **♠A, 4, 5, 10, J, Q, K** cards in the 4×13 matrix. Enable **◎ Eval** for survival odds, recommended plays, and target suggestions using strictly public info + your hand.",
-    "helpCrypto": "**Mental Poker P2P:** Online rooms use **257-bit SRA commutative encryption** for zero-trust dealing, progressive draw-pile decryption, post-round proof verification, 4-char room codes, and up to 8 read-only spectators.",
+    "helpCrypto": "**Online P2P & Fair-Deal Proof:** Online rooms use host-relayed dealing with **257-bit SRA deck encryption** and post-round integrity verification, 4-char room codes, and up to 8 read-only spectators.",
     "helpLeisure": "**Free Casual Play:** All scores are virtual points only — zero real money, deposits, or gambling.",
     "fatalTitle": "Unexpected error",
     "resetAndReload": "Reset & Refresh",
@@ -3400,7 +3515,16 @@ const messages = {
     "pzTitle10": "10. Stealth 2-to-99 Kill",
     "pzDesc10": "Reach 99 without burning your King!",
     "pzGoal10": "Save ♠K while hitting 99",
-    "pzHint10": "Play ♣2 (97+2=99) to trap West and keep ♠K!"
+    "pzHint10": "Play ♣2 (97+2=99) to trap West and keep ♠K!",
+    "retryPuzzle": "Reintentar",
+    "nextPuzzle": "Siguiente",
+    "confirmNewRound": "Tap ↺ New again to restart this round.",
+    "confirmResetScore": "Tap Reset again to clear scores.",
+    "p2pRecordUnavailable": "Live P2P rounds have hidden cards and cannot be exported as a full replay record. You can still paste a saved Solo record below to load.",
+    "trackerExpandMatrix": "Matriz de 52 cartas",
+    "showBadges": "Mostrar insignias de efecto",
+    "shareBattleReport": "{name} won Ninety-Nine ({rule}) in {moves} plays! Challenge this ruleset:",
+    "puzzlesOpenBtn": "10 Desafíos"
   },
   "pt": {
     "name": "Português",
@@ -3536,14 +3660,14 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) deal + progressive draw pile + post-round proof. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "Host-managed room with SRA-encrypted deck & post-round integrity proof. AI seats run on the host device.",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
     "transportWebrtc": "WebRTC (PeerJS Cloud)",
     "transportLocal": "Same-Browser Tabs",
-    "leaveToAi": "Leave (Handover to AI)",
+    "leaveToAi": "Sair (IA assume)",
     "disconnect": "Close Room",
     "ruleVariants": "Rule Variants",
     "presetTaiwan": "Taiwan",
@@ -3559,7 +3683,7 @@ const messages = {
     "lives1": "1 Life (Knockout)",
     "lives3": "3 Lives (Tokens)",
     "ruleBelowZero": "Below 0 (−10 / −20)",
-    "bzClamp": "Clamp to 0",
+    "bzClamp": "Parar em 0",
     "bzBlock": "Block below 0",
     "ruleSwapSeven": "7 = Swap Hand (Crazy)",
     "ruleRev2pSkip": "2P: 4 acts as Skip",
@@ -3624,7 +3748,7 @@ const messages = {
     "helpWestern": "**Western Classic:** **A** = **+1/+11**, **4** reverses, **9** passes, **10** = **−10**, **J/Q** = **+10**, **K** = **99**. Switch presets or toggle 4/5 cards, 1/3 lives, and clamp-at-0 anytime under **☰ Mode**.",
     "helpUndo": "**Undo Rule:** Against AI, **↶ Undo** is always granted. Among humans (Pass & Play / P2P), undo sends a **request** requiring acceptance.",
     "helpEval": "**Key-Card Tracker & ◎ Eval:** Track remaining **♠A, 4, 5, 10, J, Q, K** cards in the 4×13 matrix. Enable **◎ Eval** for survival odds, recommended plays, and target suggestions using strictly public info + your hand.",
-    "helpCrypto": "**Mental Poker P2P:** Online rooms use **257-bit SRA commutative encryption** for zero-trust dealing, progressive draw-pile decryption, post-round proof verification, 4-char room codes, and up to 8 read-only spectators.",
+    "helpCrypto": "**Online P2P & Fair-Deal Proof:** Online rooms use host-relayed dealing with **257-bit SRA deck encryption** and post-round integrity verification, 4-char room codes, and up to 8 read-only spectators.",
     "helpLeisure": "**Free Casual Play:** All scores are virtual points only — zero real money, deposits, or gambling.",
     "fatalTitle": "Unexpected error",
     "resetAndReload": "Reset & Refresh",
@@ -3668,7 +3792,16 @@ const messages = {
     "pzTitle10": "10. Stealth 2-to-99 Kill",
     "pzDesc10": "Reach 99 without burning your King!",
     "pzGoal10": "Save ♠K while hitting 99",
-    "pzHint10": "Play ♣2 (97+2=99) to trap West and keep ♠K!"
+    "pzHint10": "Play ♣2 (97+2=99) to trap West and keep ♠K!",
+    "retryPuzzle": "Tentar de novo",
+    "nextPuzzle": "Próximo",
+    "confirmNewRound": "Tap ↺ New again to restart this round.",
+    "confirmResetScore": "Tap Reset again to clear scores.",
+    "p2pRecordUnavailable": "Live P2P rounds have hidden cards and cannot be exported as a full replay record. You can still paste a saved Solo record below to load.",
+    "trackerExpandMatrix": "Matriz de 52 cartas",
+    "showBadges": "Mostrar selos de efeito",
+    "shareBattleReport": "{name} won Ninety-Nine ({rule}) in {moves} plays! Challenge this ruleset:",
+    "puzzlesOpenBtn": "10 Desafios"
   },
   "fr": {
     "name": "Français",
@@ -3804,14 +3937,14 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) deal + progressive draw pile + post-round proof. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "Host-managed room with SRA-encrypted deck & post-round integrity proof. AI seats run on the host device.",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
     "transportWebrtc": "WebRTC (PeerJS Cloud)",
     "transportLocal": "Same-Browser Tabs",
-    "leaveToAi": "Leave (Handover to AI)",
+    "leaveToAi": "Quitter (l’IA reprend)",
     "disconnect": "Close Room",
     "ruleVariants": "Rule Variants",
     "presetTaiwan": "Taïwan",
@@ -3827,7 +3960,7 @@ const messages = {
     "lives1": "1 Life (Knockout)",
     "lives3": "3 Lives (Tokens)",
     "ruleBelowZero": "Below 0 (−10 / −20)",
-    "bzClamp": "Clamp to 0",
+    "bzClamp": "Bloquer à 0",
     "bzBlock": "Block below 0",
     "ruleSwapSeven": "7 = Swap Hand (Crazy)",
     "ruleRev2pSkip": "2P: 4 acts as Skip",
@@ -3892,7 +4025,7 @@ const messages = {
     "helpWestern": "**Western Classic:** **A** = **+1/+11**, **4** reverses, **9** passes, **10** = **−10**, **J/Q** = **+10**, **K** = **99**. Switch presets or toggle 4/5 cards, 1/3 lives, and clamp-at-0 anytime under **☰ Mode**.",
     "helpUndo": "**Undo Rule:** Against AI, **↶ Undo** is always granted. Among humans (Pass & Play / P2P), undo sends a **request** requiring acceptance.",
     "helpEval": "**Key-Card Tracker & ◎ Eval:** Track remaining **♠A, 4, 5, 10, J, Q, K** cards in the 4×13 matrix. Enable **◎ Eval** for survival odds, recommended plays, and target suggestions using strictly public info + your hand.",
-    "helpCrypto": "**Mental Poker P2P:** Online rooms use **257-bit SRA commutative encryption** for zero-trust dealing, progressive draw-pile decryption, post-round proof verification, 4-char room codes, and up to 8 read-only spectators.",
+    "helpCrypto": "**Online P2P & Fair-Deal Proof:** Online rooms use host-relayed dealing with **257-bit SRA deck encryption** and post-round integrity verification, 4-char room codes, and up to 8 read-only spectators.",
     "helpLeisure": "**Free Casual Play:** All scores are virtual points only — zero real money, deposits, or gambling.",
     "fatalTitle": "Unexpected error",
     "resetAndReload": "Reset & Refresh",
@@ -3936,7 +4069,16 @@ const messages = {
     "pzTitle10": "10. Stealth 2-to-99 Kill",
     "pzDesc10": "Reach 99 without burning your King!",
     "pzGoal10": "Save ♠K while hitting 99",
-    "pzHint10": "Play ♣2 (97+2=99) to trap West and keep ♠K!"
+    "pzHint10": "Play ♣2 (97+2=99) to trap West and keep ♠K!",
+    "retryPuzzle": "Réessayer",
+    "nextPuzzle": "Suivant",
+    "confirmNewRound": "Tap ↺ New again to restart this round.",
+    "confirmResetScore": "Tap Reset again to clear scores.",
+    "p2pRecordUnavailable": "Live P2P rounds have hidden cards and cannot be exported as a full replay record. You can still paste a saved Solo record below to load.",
+    "trackerExpandMatrix": "Matrice 52 cartes",
+    "showBadges": "Afficher les badges d’effet",
+    "shareBattleReport": "{name} won Ninety-Nine ({rule}) in {moves} plays! Challenge this ruleset:",
+    "puzzlesOpenBtn": "10 Défis"
   },
   "de": {
     "name": "Deutsch",
@@ -4072,14 +4214,14 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) deal + progressive draw pile + post-round proof. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "Host-managed room with SRA-encrypted deck & post-round integrity proof. AI seats run on the host device.",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
     "transportWebrtc": "WebRTC (PeerJS Cloud)",
     "transportLocal": "Same-Browser Tabs",
-    "leaveToAi": "Leave (Handover to AI)",
+    "leaveToAi": "Verlassen (KI übernimmt)",
     "disconnect": "Close Room",
     "ruleVariants": "Rule Variants",
     "presetTaiwan": "Taiwan",
@@ -4095,7 +4237,7 @@ const messages = {
     "lives1": "1 Life (Knockout)",
     "lives3": "3 Lives (Tokens)",
     "ruleBelowZero": "Below 0 (−10 / −20)",
-    "bzClamp": "Clamp to 0",
+    "bzClamp": "Bei 0 stoppen",
     "bzBlock": "Block below 0",
     "ruleSwapSeven": "7 = Swap Hand (Crazy)",
     "ruleRev2pSkip": "2P: 4 acts as Skip",
@@ -4160,7 +4302,7 @@ const messages = {
     "helpWestern": "**Western Classic:** **A** = **+1/+11**, **4** reverses, **9** passes, **10** = **−10**, **J/Q** = **+10**, **K** = **99**. Switch presets or toggle 4/5 cards, 1/3 lives, and clamp-at-0 anytime under **☰ Mode**.",
     "helpUndo": "**Undo Rule:** Against AI, **↶ Undo** is always granted. Among humans (Pass & Play / P2P), undo sends a **request** requiring acceptance.",
     "helpEval": "**Key-Card Tracker & ◎ Eval:** Track remaining **♠A, 4, 5, 10, J, Q, K** cards in the 4×13 matrix. Enable **◎ Eval** for survival odds, recommended plays, and target suggestions using strictly public info + your hand.",
-    "helpCrypto": "**Mental Poker P2P:** Online rooms use **257-bit SRA commutative encryption** for zero-trust dealing, progressive draw-pile decryption, post-round proof verification, 4-char room codes, and up to 8 read-only spectators.",
+    "helpCrypto": "**Online P2P & Fair-Deal Proof:** Online rooms use host-relayed dealing with **257-bit SRA deck encryption** and post-round integrity verification, 4-char room codes, and up to 8 read-only spectators.",
     "helpLeisure": "**Free Casual Play:** All scores are virtual points only — zero real money, deposits, or gambling.",
     "fatalTitle": "Unexpected error",
     "resetAndReload": "Reset & Refresh",
@@ -4204,7 +4346,16 @@ const messages = {
     "pzTitle10": "10. Stealth 2-to-99 Kill",
     "pzDesc10": "Reach 99 without burning your King!",
     "pzGoal10": "Save ♠K while hitting 99",
-    "pzHint10": "Play ♣2 (97+2=99) to trap West and keep ♠K!"
+    "pzHint10": "Play ♣2 (97+2=99) to trap West and keep ♠K!",
+    "retryPuzzle": "Nochmal",
+    "nextPuzzle": "Weiter",
+    "confirmNewRound": "Tap ↺ New again to restart this round.",
+    "confirmResetScore": "Tap Reset again to clear scores.",
+    "p2pRecordUnavailable": "Live P2P rounds have hidden cards and cannot be exported as a full replay record. You can still paste a saved Solo record below to load.",
+    "trackerExpandMatrix": "52-Karten-Matrix",
+    "showBadges": "Karteneffekt-Badges anzeigen",
+    "shareBattleReport": "{name} won Ninety-Nine ({rule}) in {moves} plays! Challenge this ruleset:",
+    "puzzlesOpenBtn": "10 Endspiel-Rätsel"
   },
   "it": {
     "name": "Italiano",
@@ -4340,14 +4491,14 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) deal + progressive draw pile + post-round proof. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "Host-managed room with SRA-encrypted deck & post-round integrity proof. AI seats run on the host device.",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
     "transportWebrtc": "WebRTC (PeerJS Cloud)",
     "transportLocal": "Same-Browser Tabs",
-    "leaveToAi": "Leave (Handover to AI)",
+    "leaveToAi": "Esci (subentra l’IA)",
     "disconnect": "Close Room",
     "ruleVariants": "Rule Variants",
     "presetTaiwan": "Taiwan",
@@ -4363,7 +4514,7 @@ const messages = {
     "lives1": "1 Life (Knockout)",
     "lives3": "3 Lives (Tokens)",
     "ruleBelowZero": "Below 0 (−10 / −20)",
-    "bzClamp": "Clamp to 0",
+    "bzClamp": "Ferma a 0",
     "bzBlock": "Block below 0",
     "ruleSwapSeven": "7 = Swap Hand (Crazy)",
     "ruleRev2pSkip": "2P: 4 acts as Skip",
@@ -4428,7 +4579,7 @@ const messages = {
     "helpWestern": "**Western Classic:** **A** = **+1/+11**, **4** reverses, **9** passes, **10** = **−10**, **J/Q** = **+10**, **K** = **99**. Switch presets or toggle 4/5 cards, 1/3 lives, and clamp-at-0 anytime under **☰ Mode**.",
     "helpUndo": "**Undo Rule:** Against AI, **↶ Undo** is always granted. Among humans (Pass & Play / P2P), undo sends a **request** requiring acceptance.",
     "helpEval": "**Key-Card Tracker & ◎ Eval:** Track remaining **♠A, 4, 5, 10, J, Q, K** cards in the 4×13 matrix. Enable **◎ Eval** for survival odds, recommended plays, and target suggestions using strictly public info + your hand.",
-    "helpCrypto": "**Mental Poker P2P:** Online rooms use **257-bit SRA commutative encryption** for zero-trust dealing, progressive draw-pile decryption, post-round proof verification, 4-char room codes, and up to 8 read-only spectators.",
+    "helpCrypto": "**Online P2P & Fair-Deal Proof:** Online rooms use host-relayed dealing with **257-bit SRA deck encryption** and post-round integrity verification, 4-char room codes, and up to 8 read-only spectators.",
     "helpLeisure": "**Free Casual Play:** All scores are virtual points only — zero real money, deposits, or gambling.",
     "fatalTitle": "Unexpected error",
     "resetAndReload": "Reset & Refresh",
@@ -4472,7 +4623,16 @@ const messages = {
     "pzTitle10": "10. Stealth 2-to-99 Kill",
     "pzDesc10": "Reach 99 without burning your King!",
     "pzGoal10": "Save ♠K while hitting 99",
-    "pzHint10": "Play ♣2 (97+2=99) to trap West and keep ♠K!"
+    "pzHint10": "Play ♣2 (97+2=99) to trap West and keep ♠K!",
+    "retryPuzzle": "Riprova",
+    "nextPuzzle": "Avanti",
+    "confirmNewRound": "Tap ↺ New again to restart this round.",
+    "confirmResetScore": "Tap Reset again to clear scores.",
+    "p2pRecordUnavailable": "Live P2P rounds have hidden cards and cannot be exported as a full replay record. You can still paste a saved Solo record below to load.",
+    "trackerExpandMatrix": "Matrice 52 carte",
+    "showBadges": "Mostra badge effetti",
+    "shareBattleReport": "{name} won Ninety-Nine ({rule}) in {moves} plays! Challenge this ruleset:",
+    "puzzlesOpenBtn": "10 Sfide"
   },
   "ru": {
     "name": "Русский",
@@ -4608,14 +4768,14 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) deal + progressive draw pile + post-round proof. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "Host-managed room with SRA-encrypted deck & post-round integrity proof. AI seats run on the host device.",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
     "transportWebrtc": "WebRTC (PeerJS Cloud)",
     "transportLocal": "Same-Browser Tabs",
-    "leaveToAi": "Leave (Handover to AI)",
+    "leaveToAi": "Выйти (ИИ продолжит)",
     "disconnect": "Close Room",
     "ruleVariants": "Rule Variants",
     "presetTaiwan": "Тайвань",
@@ -4631,7 +4791,7 @@ const messages = {
     "lives1": "1 Life (Knockout)",
     "lives3": "3 Lives (Tokens)",
     "ruleBelowZero": "Below 0 (−10 / −20)",
-    "bzClamp": "Clamp to 0",
+    "bzClamp": "Остановить на 0",
     "bzBlock": "Block below 0",
     "ruleSwapSeven": "7 = Swap Hand (Crazy)",
     "ruleRev2pSkip": "2P: 4 acts as Skip",
@@ -4696,7 +4856,7 @@ const messages = {
     "helpWestern": "**Western Classic:** **A** = **+1/+11**, **4** reverses, **9** passes, **10** = **−10**, **J/Q** = **+10**, **K** = **99**. Switch presets or toggle 4/5 cards, 1/3 lives, and clamp-at-0 anytime under **☰ Mode**.",
     "helpUndo": "**Undo Rule:** Against AI, **↶ Undo** is always granted. Among humans (Pass & Play / P2P), undo sends a **request** requiring acceptance.",
     "helpEval": "**Key-Card Tracker & ◎ Eval:** Track remaining **♠A, 4, 5, 10, J, Q, K** cards in the 4×13 matrix. Enable **◎ Eval** for survival odds, recommended plays, and target suggestions using strictly public info + your hand.",
-    "helpCrypto": "**Mental Poker P2P:** Online rooms use **257-bit SRA commutative encryption** for zero-trust dealing, progressive draw-pile decryption, post-round proof verification, 4-char room codes, and up to 8 read-only spectators.",
+    "helpCrypto": "**Online P2P & Fair-Deal Proof:** Online rooms use host-relayed dealing with **257-bit SRA deck encryption** and post-round integrity verification, 4-char room codes, and up to 8 read-only spectators.",
     "helpLeisure": "**Free Casual Play:** All scores are virtual points only — zero real money, deposits, or gambling.",
     "fatalTitle": "Unexpected error",
     "resetAndReload": "Reset & Refresh",
@@ -4740,7 +4900,16 @@ const messages = {
     "pzTitle10": "10. Stealth 2-to-99 Kill",
     "pzDesc10": "Reach 99 without burning your King!",
     "pzGoal10": "Save ♠K while hitting 99",
-    "pzHint10": "Play ♣2 (97+2=99) to trap West and keep ♠K!"
+    "pzHint10": "Play ♣2 (97+2=99) to trap West and keep ♠K!",
+    "retryPuzzle": "Повторить",
+    "nextPuzzle": "Далее",
+    "confirmNewRound": "Tap ↺ New again to restart this round.",
+    "confirmResetScore": "Tap Reset again to clear scores.",
+    "p2pRecordUnavailable": "Live P2P rounds have hidden cards and cannot be exported as a full replay record. You can still paste a saved Solo record below to load.",
+    "trackerExpandMatrix": "Матрица 52 карт",
+    "showBadges": "Показывать значки эффектов",
+    "shareBattleReport": "{name} won Ninety-Nine ({rule}) in {moves} plays! Challenge this ruleset:",
+    "puzzlesOpenBtn": "10 задач"
   },
   "tr": {
     "name": "Türkçe",
@@ -4876,14 +5045,14 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) deal + progressive draw pile + post-round proof. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "Host-managed room with SRA-encrypted deck & post-round integrity proof. AI seats run on the host device.",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
     "transportWebrtc": "WebRTC (PeerJS Cloud)",
     "transportLocal": "Same-Browser Tabs",
-    "leaveToAi": "Leave (Handover to AI)",
+    "leaveToAi": "Ayrıl (YZ devralsın)",
     "disconnect": "Close Room",
     "ruleVariants": "Rule Variants",
     "presetTaiwan": "Tayvan",
@@ -4899,7 +5068,7 @@ const messages = {
     "lives1": "1 Life (Knockout)",
     "lives3": "3 Lives (Tokens)",
     "ruleBelowZero": "Below 0 (−10 / −20)",
-    "bzClamp": "Clamp to 0",
+    "bzClamp": "0’da dur",
     "bzBlock": "Block below 0",
     "ruleSwapSeven": "7 = Swap Hand (Crazy)",
     "ruleRev2pSkip": "2P: 4 acts as Skip",
@@ -4964,7 +5133,7 @@ const messages = {
     "helpWestern": "**Western Classic:** **A** = **+1/+11**, **4** reverses, **9** passes, **10** = **−10**, **J/Q** = **+10**, **K** = **99**. Switch presets or toggle 4/5 cards, 1/3 lives, and clamp-at-0 anytime under **☰ Mode**.",
     "helpUndo": "**Undo Rule:** Against AI, **↶ Undo** is always granted. Among humans (Pass & Play / P2P), undo sends a **request** requiring acceptance.",
     "helpEval": "**Key-Card Tracker & ◎ Eval:** Track remaining **♠A, 4, 5, 10, J, Q, K** cards in the 4×13 matrix. Enable **◎ Eval** for survival odds, recommended plays, and target suggestions using strictly public info + your hand.",
-    "helpCrypto": "**Mental Poker P2P:** Online rooms use **257-bit SRA commutative encryption** for zero-trust dealing, progressive draw-pile decryption, post-round proof verification, 4-char room codes, and up to 8 read-only spectators.",
+    "helpCrypto": "**Online P2P & Fair-Deal Proof:** Online rooms use host-relayed dealing with **257-bit SRA deck encryption** and post-round integrity verification, 4-char room codes, and up to 8 read-only spectators.",
     "helpLeisure": "**Free Casual Play:** All scores are virtual points only — zero real money, deposits, or gambling.",
     "fatalTitle": "Unexpected error",
     "resetAndReload": "Reset & Refresh",
@@ -5008,7 +5177,16 @@ const messages = {
     "pzTitle10": "10. Stealth 2-to-99 Kill",
     "pzDesc10": "Reach 99 without burning your King!",
     "pzGoal10": "Save ♠K while hitting 99",
-    "pzHint10": "Play ♣2 (97+2=99) to trap West and keep ♠K!"
+    "pzHint10": "Play ♣2 (97+2=99) to trap West and keep ♠K!",
+    "retryPuzzle": "Tekrar",
+    "nextPuzzle": "Sonraki",
+    "confirmNewRound": "Tap ↺ New again to restart this round.",
+    "confirmResetScore": "Tap Reset again to clear scores.",
+    "p2pRecordUnavailable": "Live P2P rounds have hidden cards and cannot be exported as a full replay record. You can still paste a saved Solo record below to load.",
+    "trackerExpandMatrix": "52 Kart Matrisi",
+    "showBadges": "Kart efekt rozetlerini göster",
+    "shareBattleReport": "{name} won Ninety-Nine ({rule}) in {moves} plays! Challenge this ruleset:",
+    "puzzlesOpenBtn": "10 Bulmaca"
   },
   "ar": {
     "name": "العربية",
@@ -5144,14 +5322,14 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) deal + progressive draw pile + post-round proof. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "Host-managed room with SRA-encrypted deck & post-round integrity proof. AI seats run on the host device.",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
     "transportWebrtc": "WebRTC (PeerJS Cloud)",
     "transportLocal": "Same-Browser Tabs",
-    "leaveToAi": "Leave (Handover to AI)",
+    "leaveToAi": "مغادرة (يتولى الذكاء الاصطناعي)",
     "disconnect": "Close Room",
     "ruleVariants": "Rule Variants",
     "presetTaiwan": "تايوان",
@@ -5167,7 +5345,7 @@ const messages = {
     "lives1": "1 Life (Knockout)",
     "lives3": "3 Lives (Tokens)",
     "ruleBelowZero": "Below 0 (−10 / −20)",
-    "bzClamp": "Clamp to 0",
+    "bzClamp": "التوقف عند 0",
     "bzBlock": "Block below 0",
     "ruleSwapSeven": "7 = Swap Hand (Crazy)",
     "ruleRev2pSkip": "2P: 4 acts as Skip",
@@ -5232,7 +5410,7 @@ const messages = {
     "helpWestern": "**Western Classic:** **A** = **+1/+11**, **4** reverses, **9** passes, **10** = **−10**, **J/Q** = **+10**, **K** = **99**. Switch presets or toggle 4/5 cards, 1/3 lives, and clamp-at-0 anytime under **☰ Mode**.",
     "helpUndo": "**Undo Rule:** Against AI, **↶ Undo** is always granted. Among humans (Pass & Play / P2P), undo sends a **request** requiring acceptance.",
     "helpEval": "**Key-Card Tracker & ◎ Eval:** Track remaining **♠A, 4, 5, 10, J, Q, K** cards in the 4×13 matrix. Enable **◎ Eval** for survival odds, recommended plays, and target suggestions using strictly public info + your hand.",
-    "helpCrypto": "**Mental Poker P2P:** Online rooms use **257-bit SRA commutative encryption** for zero-trust dealing, progressive draw-pile decryption, post-round proof verification, 4-char room codes, and up to 8 read-only spectators.",
+    "helpCrypto": "**Online P2P & Fair-Deal Proof:** Online rooms use host-relayed dealing with **257-bit SRA deck encryption** and post-round integrity verification, 4-char room codes, and up to 8 read-only spectators.",
     "helpLeisure": "**Free Casual Play:** All scores are virtual points only — zero real money, deposits, or gambling.",
     "fatalTitle": "Unexpected error",
     "resetAndReload": "Reset & Refresh",
@@ -5276,7 +5454,16 @@ const messages = {
     "pzTitle10": "10. Stealth 2-to-99 Kill",
     "pzDesc10": "Reach 99 without burning your King!",
     "pzGoal10": "Save ♠K while hitting 99",
-    "pzHint10": "Play ♣2 (97+2=99) to trap West and keep ♠K!"
+    "pzHint10": "Play ♣2 (97+2=99) to trap West and keep ♠K!",
+    "retryPuzzle": "إعادة",
+    "nextPuzzle": "التالي",
+    "confirmNewRound": "Tap ↺ New again to restart this round.",
+    "confirmResetScore": "Tap Reset again to clear scores.",
+    "p2pRecordUnavailable": "Live P2P rounds have hidden cards and cannot be exported as a full replay record. You can still paste a saved Solo record below to load.",
+    "trackerExpandMatrix": "جدول 52 ورقة",
+    "showBadges": "إظهار شارات التأثير",
+    "shareBattleReport": "{name} won Ninety-Nine ({rule}) in {moves} plays! Challenge this ruleset:",
+    "puzzlesOpenBtn": "10 ألغاز"
   },
   "hi": {
     "name": "हिन्दी",
@@ -5412,14 +5599,14 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) deal + progressive draw pile + post-round proof. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "Host-managed room with SRA-encrypted deck & post-round integrity proof. AI seats run on the host device.",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
     "transportWebrtc": "WebRTC (PeerJS Cloud)",
     "transportLocal": "Same-Browser Tabs",
-    "leaveToAi": "Leave (Handover to AI)",
+    "leaveToAi": "छोड़ें (AI संभाले)",
     "disconnect": "Close Room",
     "ruleVariants": "Rule Variants",
     "presetTaiwan": "ताइवान",
@@ -5435,7 +5622,7 @@ const messages = {
     "lives1": "1 Life (Knockout)",
     "lives3": "3 Lives (Tokens)",
     "ruleBelowZero": "Below 0 (−10 / −20)",
-    "bzClamp": "Clamp to 0",
+    "bzClamp": "0 पर रोकें",
     "bzBlock": "Block below 0",
     "ruleSwapSeven": "7 = Swap Hand (Crazy)",
     "ruleRev2pSkip": "2P: 4 acts as Skip",
@@ -5500,7 +5687,7 @@ const messages = {
     "helpWestern": "**Western Classic:** **A** = **+1/+11**, **4** reverses, **9** passes, **10** = **−10**, **J/Q** = **+10**, **K** = **99**. Switch presets or toggle 4/5 cards, 1/3 lives, and clamp-at-0 anytime under **☰ Mode**.",
     "helpUndo": "**Undo Rule:** Against AI, **↶ Undo** is always granted. Among humans (Pass & Play / P2P), undo sends a **request** requiring acceptance.",
     "helpEval": "**Key-Card Tracker & ◎ Eval:** Track remaining **♠A, 4, 5, 10, J, Q, K** cards in the 4×13 matrix. Enable **◎ Eval** for survival odds, recommended plays, and target suggestions using strictly public info + your hand.",
-    "helpCrypto": "**Mental Poker P2P:** Online rooms use **257-bit SRA commutative encryption** for zero-trust dealing, progressive draw-pile decryption, post-round proof verification, 4-char room codes, and up to 8 read-only spectators.",
+    "helpCrypto": "**Online P2P & Fair-Deal Proof:** Online rooms use host-relayed dealing with **257-bit SRA deck encryption** and post-round integrity verification, 4-char room codes, and up to 8 read-only spectators.",
     "helpLeisure": "**Free Casual Play:** All scores are virtual points only — zero real money, deposits, or gambling.",
     "fatalTitle": "Unexpected error",
     "resetAndReload": "Reset & Refresh",
@@ -5544,7 +5731,16 @@ const messages = {
     "pzTitle10": "10. Stealth 2-to-99 Kill",
     "pzDesc10": "Reach 99 without burning your King!",
     "pzGoal10": "Save ♠K while hitting 99",
-    "pzHint10": "Play ♣2 (97+2=99) to trap West and keep ♠K!"
+    "pzHint10": "Play ♣2 (97+2=99) to trap West and keep ♠K!",
+    "retryPuzzle": "फिर से",
+    "nextPuzzle": "अगला",
+    "confirmNewRound": "Tap ↺ New again to restart this round.",
+    "confirmResetScore": "Tap Reset again to clear scores.",
+    "p2pRecordUnavailable": "Live P2P rounds have hidden cards and cannot be exported as a full replay record. You can still paste a saved Solo record below to load.",
+    "trackerExpandMatrix": "52 कार्ड तालिका",
+    "showBadges": "कार्ड प्रभाव बैज दिखाएं",
+    "shareBattleReport": "{name} won Ninety-Nine ({rule}) in {moves} plays! Challenge this ruleset:",
+    "puzzlesOpenBtn": "10 पहेलियाँ"
   },
   "bn": {
     "name": "বাংলা",
@@ -5680,14 +5876,14 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) deal + progressive draw pile + post-round proof. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "Host-managed room with SRA-encrypted deck & post-round integrity proof. AI seats run on the host device.",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
     "transportWebrtc": "WebRTC (PeerJS Cloud)",
     "transportLocal": "Same-Browser Tabs",
-    "leaveToAi": "Leave (Handover to AI)",
+    "leaveToAi": "বের হন (AI চালাবে)",
     "disconnect": "Close Room",
     "ruleVariants": "Rule Variants",
     "presetTaiwan": "তাইওয়ান",
@@ -5703,7 +5899,7 @@ const messages = {
     "lives1": "1 Life (Knockout)",
     "lives3": "3 Lives (Tokens)",
     "ruleBelowZero": "Below 0 (−10 / −20)",
-    "bzClamp": "Clamp to 0",
+    "bzClamp": "০-তে থামুন",
     "bzBlock": "Block below 0",
     "ruleSwapSeven": "7 = Swap Hand (Crazy)",
     "ruleRev2pSkip": "2P: 4 acts as Skip",
@@ -5768,7 +5964,7 @@ const messages = {
     "helpWestern": "**Western Classic:** **A** = **+1/+11**, **4** reverses, **9** passes, **10** = **−10**, **J/Q** = **+10**, **K** = **99**. Switch presets or toggle 4/5 cards, 1/3 lives, and clamp-at-0 anytime under **☰ Mode**.",
     "helpUndo": "**Undo Rule:** Against AI, **↶ Undo** is always granted. Among humans (Pass & Play / P2P), undo sends a **request** requiring acceptance.",
     "helpEval": "**Key-Card Tracker & ◎ Eval:** Track remaining **♠A, 4, 5, 10, J, Q, K** cards in the 4×13 matrix. Enable **◎ Eval** for survival odds, recommended plays, and target suggestions using strictly public info + your hand.",
-    "helpCrypto": "**Mental Poker P2P:** Online rooms use **257-bit SRA commutative encryption** for zero-trust dealing, progressive draw-pile decryption, post-round proof verification, 4-char room codes, and up to 8 read-only spectators.",
+    "helpCrypto": "**Online P2P & Fair-Deal Proof:** Online rooms use host-relayed dealing with **257-bit SRA deck encryption** and post-round integrity verification, 4-char room codes, and up to 8 read-only spectators.",
     "helpLeisure": "**Free Casual Play:** All scores are virtual points only — zero real money, deposits, or gambling.",
     "fatalTitle": "Unexpected error",
     "resetAndReload": "Reset & Refresh",
@@ -5812,7 +6008,16 @@ const messages = {
     "pzTitle10": "10. Stealth 2-to-99 Kill",
     "pzDesc10": "Reach 99 without burning your King!",
     "pzGoal10": "Save ♠K while hitting 99",
-    "pzHint10": "Play ♣2 (97+2=99) to trap West and keep ♠K!"
+    "pzHint10": "Play ♣2 (97+2=99) to trap West and keep ♠K!",
+    "retryPuzzle": "আবার চেষ্টা",
+    "nextPuzzle": "পরবর্তী",
+    "confirmNewRound": "Tap ↺ New again to restart this round.",
+    "confirmResetScore": "Tap Reset again to clear scores.",
+    "p2pRecordUnavailable": "Live P2P rounds have hidden cards and cannot be exported as a full replay record. You can still paste a saved Solo record below to load.",
+    "trackerExpandMatrix": "৫২ কার্ডের তালিকা",
+    "showBadges": "কার্ড প্রভাব ব্যাজ দেখান",
+    "shareBattleReport": "{name} won Ninety-Nine ({rule}) in {moves} plays! Challenge this ruleset:",
+    "puzzlesOpenBtn": "১০টি ধাঁধা"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -5948,14 +6153,14 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) deal + progressive draw pile + post-round proof. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "Host-managed room with SRA-encrypted deck & post-round integrity proof. AI seats run on the host device.",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
     "transportWebrtc": "WebRTC (PeerJS Cloud)",
     "transportLocal": "Same-Browser Tabs",
-    "leaveToAi": "Leave (Handover to AI)",
+    "leaveToAi": "Keluar (AI menggantikan)",
     "disconnect": "Close Room",
     "ruleVariants": "Rule Variants",
     "presetTaiwan": "Taiwan",
@@ -5971,7 +6176,7 @@ const messages = {
     "lives1": "1 Life (Knockout)",
     "lives3": "3 Lives (Tokens)",
     "ruleBelowZero": "Below 0 (−10 / −20)",
-    "bzClamp": "Clamp to 0",
+    "bzClamp": "Berhenti di 0",
     "bzBlock": "Block below 0",
     "ruleSwapSeven": "7 = Swap Hand (Crazy)",
     "ruleRev2pSkip": "2P: 4 acts as Skip",
@@ -6036,7 +6241,7 @@ const messages = {
     "helpWestern": "**Western Classic:** **A** = **+1/+11**, **4** reverses, **9** passes, **10** = **−10**, **J/Q** = **+10**, **K** = **99**. Switch presets or toggle 4/5 cards, 1/3 lives, and clamp-at-0 anytime under **☰ Mode**.",
     "helpUndo": "**Undo Rule:** Against AI, **↶ Undo** is always granted. Among humans (Pass & Play / P2P), undo sends a **request** requiring acceptance.",
     "helpEval": "**Key-Card Tracker & ◎ Eval:** Track remaining **♠A, 4, 5, 10, J, Q, K** cards in the 4×13 matrix. Enable **◎ Eval** for survival odds, recommended plays, and target suggestions using strictly public info + your hand.",
-    "helpCrypto": "**Mental Poker P2P:** Online rooms use **257-bit SRA commutative encryption** for zero-trust dealing, progressive draw-pile decryption, post-round proof verification, 4-char room codes, and up to 8 read-only spectators.",
+    "helpCrypto": "**Online P2P & Fair-Deal Proof:** Online rooms use host-relayed dealing with **257-bit SRA deck encryption** and post-round integrity verification, 4-char room codes, and up to 8 read-only spectators.",
     "helpLeisure": "**Free Casual Play:** All scores are virtual points only — zero real money, deposits, or gambling.",
     "fatalTitle": "Unexpected error",
     "resetAndReload": "Reset & Refresh",
@@ -6080,7 +6285,16 @@ const messages = {
     "pzTitle10": "10. Stealth 2-to-99 Kill",
     "pzDesc10": "Reach 99 without burning your King!",
     "pzGoal10": "Save ♠K while hitting 99",
-    "pzHint10": "Play ♣2 (97+2=99) to trap West and keep ♠K!"
+    "pzHint10": "Play ♣2 (97+2=99) to trap West and keep ♠K!",
+    "retryPuzzle": "Ulangi",
+    "nextPuzzle": "Berikutnya",
+    "confirmNewRound": "Tap ↺ New again to restart this round.",
+    "confirmResetScore": "Tap Reset again to clear scores.",
+    "p2pRecordUnavailable": "Live P2P rounds have hidden cards and cannot be exported as a full replay record. You can still paste a saved Solo record below to load.",
+    "trackerExpandMatrix": "Matriks 52 Kartu",
+    "showBadges": "Tampilkan lencana efek",
+    "shareBattleReport": "{name} won Ninety-Nine ({rule}) in {moves} plays! Challenge this ruleset:",
+    "puzzlesOpenBtn": "10 Teka-teki"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -6216,14 +6430,14 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) deal + progressive draw pile + post-round proof. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "Host-managed room with SRA-encrypted deck & post-round integrity proof. AI seats run on the host device.",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
     "transportWebrtc": "WebRTC (PeerJS Cloud)",
     "transportLocal": "Same-Browser Tabs",
-    "leaveToAi": "Leave (Handover to AI)",
+    "leaveToAi": "Rời phòng (AI thay thế)",
     "disconnect": "Close Room",
     "ruleVariants": "Rule Variants",
     "presetTaiwan": "Đài Loan",
@@ -6239,7 +6453,7 @@ const messages = {
     "lives1": "1 Life (Knockout)",
     "lives3": "3 Lives (Tokens)",
     "ruleBelowZero": "Below 0 (−10 / −20)",
-    "bzClamp": "Clamp to 0",
+    "bzClamp": "Dừng ở 0",
     "bzBlock": "Block below 0",
     "ruleSwapSeven": "7 = Swap Hand (Crazy)",
     "ruleRev2pSkip": "2P: 4 acts as Skip",
@@ -6304,7 +6518,7 @@ const messages = {
     "helpWestern": "**Western Classic:** **A** = **+1/+11**, **4** reverses, **9** passes, **10** = **−10**, **J/Q** = **+10**, **K** = **99**. Switch presets or toggle 4/5 cards, 1/3 lives, and clamp-at-0 anytime under **☰ Mode**.",
     "helpUndo": "**Undo Rule:** Against AI, **↶ Undo** is always granted. Among humans (Pass & Play / P2P), undo sends a **request** requiring acceptance.",
     "helpEval": "**Key-Card Tracker & ◎ Eval:** Track remaining **♠A, 4, 5, 10, J, Q, K** cards in the 4×13 matrix. Enable **◎ Eval** for survival odds, recommended plays, and target suggestions using strictly public info + your hand.",
-    "helpCrypto": "**Mental Poker P2P:** Online rooms use **257-bit SRA commutative encryption** for zero-trust dealing, progressive draw-pile decryption, post-round proof verification, 4-char room codes, and up to 8 read-only spectators.",
+    "helpCrypto": "**Online P2P & Fair-Deal Proof:** Online rooms use host-relayed dealing with **257-bit SRA deck encryption** and post-round integrity verification, 4-char room codes, and up to 8 read-only spectators.",
     "helpLeisure": "**Free Casual Play:** All scores are virtual points only — zero real money, deposits, or gambling.",
     "fatalTitle": "Unexpected error",
     "resetAndReload": "Reset & Refresh",
@@ -6348,7 +6562,16 @@ const messages = {
     "pzTitle10": "10. Stealth 2-to-99 Kill",
     "pzDesc10": "Reach 99 without burning your King!",
     "pzGoal10": "Save ♠K while hitting 99",
-    "pzHint10": "Play ♣2 (97+2=99) to trap West and keep ♠K!"
+    "pzHint10": "Play ♣2 (97+2=99) to trap West and keep ♠K!",
+    "retryPuzzle": "Thử lại",
+    "nextPuzzle": "Tiếp",
+    "confirmNewRound": "Tap ↺ New again to restart this round.",
+    "confirmResetScore": "Tap Reset again to clear scores.",
+    "p2pRecordUnavailable": "Live P2P rounds have hidden cards and cannot be exported as a full replay record. You can still paste a saved Solo record below to load.",
+    "trackerExpandMatrix": "Bảng 52 lá bài",
+    "showBadges": "Hiện nhãn hiệu ứng lá bài",
+    "shareBattleReport": "{name} won Ninety-Nine ({rule}) in {moves} plays! Challenge this ruleset:",
+    "puzzlesOpenBtn": "10 thế bài"
   },
   "th": {
     "name": "ไทย",
@@ -6484,14 +6707,14 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) deal + progressive draw pile + post-round proof. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "Host-managed room with SRA-encrypted deck & post-round integrity proof. AI seats run on the host device.",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
     "transportWebrtc": "WebRTC (PeerJS Cloud)",
     "transportLocal": "Same-Browser Tabs",
-    "leaveToAi": "Leave (Handover to AI)",
+    "leaveToAi": "ออก (ให้ AI เล่นแทน)",
     "disconnect": "Close Room",
     "ruleVariants": "Rule Variants",
     "presetTaiwan": "ไต้หวัน",
@@ -6507,7 +6730,7 @@ const messages = {
     "lives1": "1 Life (Knockout)",
     "lives3": "3 Lives (Tokens)",
     "ruleBelowZero": "Below 0 (−10 / −20)",
-    "bzClamp": "Clamp to 0",
+    "bzClamp": "หยุดที่ 0",
     "bzBlock": "Block below 0",
     "ruleSwapSeven": "7 = Swap Hand (Crazy)",
     "ruleRev2pSkip": "2P: 4 acts as Skip",
@@ -6572,7 +6795,7 @@ const messages = {
     "helpWestern": "**Western Classic:** **A** = **+1/+11**, **4** reverses, **9** passes, **10** = **−10**, **J/Q** = **+10**, **K** = **99**. Switch presets or toggle 4/5 cards, 1/3 lives, and clamp-at-0 anytime under **☰ Mode**.",
     "helpUndo": "**Undo Rule:** Against AI, **↶ Undo** is always granted. Among humans (Pass & Play / P2P), undo sends a **request** requiring acceptance.",
     "helpEval": "**Key-Card Tracker & ◎ Eval:** Track remaining **♠A, 4, 5, 10, J, Q, K** cards in the 4×13 matrix. Enable **◎ Eval** for survival odds, recommended plays, and target suggestions using strictly public info + your hand.",
-    "helpCrypto": "**Mental Poker P2P:** Online rooms use **257-bit SRA commutative encryption** for zero-trust dealing, progressive draw-pile decryption, post-round proof verification, 4-char room codes, and up to 8 read-only spectators.",
+    "helpCrypto": "**Online P2P & Fair-Deal Proof:** Online rooms use host-relayed dealing with **257-bit SRA deck encryption** and post-round integrity verification, 4-char room codes, and up to 8 read-only spectators.",
     "helpLeisure": "**Free Casual Play:** All scores are virtual points only — zero real money, deposits, or gambling.",
     "fatalTitle": "Unexpected error",
     "resetAndReload": "Reset & Refresh",
@@ -6616,7 +6839,16 @@ const messages = {
     "pzTitle10": "10. Stealth 2-to-99 Kill",
     "pzDesc10": "Reach 99 without burning your King!",
     "pzGoal10": "Save ♠K while hitting 99",
-    "pzHint10": "Play ♣2 (97+2=99) to trap West and keep ♠K!"
+    "pzHint10": "Play ♣2 (97+2=99) to trap West and keep ♠K!",
+    "retryPuzzle": "ลองใหม่",
+    "nextPuzzle": "ถัดไป",
+    "confirmNewRound": "Tap ↺ New again to restart this round.",
+    "confirmResetScore": "Tap Reset again to clear scores.",
+    "p2pRecordUnavailable": "Live P2P rounds have hidden cards and cannot be exported as a full replay record. You can still paste a saved Solo record below to load.",
+    "trackerExpandMatrix": "ตารางไพ่ 52 ใบ",
+    "showBadges": "แสดงป้ายเอฟเฟกต์ไพ่",
+    "shareBattleReport": "{name} won Ninety-Nine ({rule}) in {moves} plays! Challenge this ruleset:",
+    "puzzlesOpenBtn": "10 โจทย์ท้ายเกม"
   }
 };
 
@@ -8446,7 +8678,20 @@ if (typeof module !== 'undefined' && module.exports) {
   }
 
   // ---- Record Codec (NINETYNINE-RECORD v1) ----
+  function canExportRecord(state) {
+    if (!state) return false;
+    const snap = state.initialSnap || state;
+    const isValidCard = c => Number.isInteger(c) && c >= 0 && c <= 51;
+    if (!Array.isArray(snap.hands) || !snap.hands.every(h => Array.isArray(h) && h.every(isValidCard))) return false;
+    if (!Array.isArray(snap.drawPile) || !snap.drawPile.every(isValidCard)) return false;
+    if (!Array.isArray(snap.discardPile) || !snap.discardPile.every(isValidCard)) return false;
+    return true;
+  }
+
   function exportRecord(state) {
+    if (!canExportRecord(state)) {
+      throw new Error('Cannot export record containing hidden or sealed cards');
+    }
     const snap = state.initialSnap || {
       rules: state.rules,
       total: state.total,
@@ -8838,6 +9083,7 @@ if (typeof module !== 'undefined' && module.exports) {
     makeVisibleState,
     sanitizeStateForPlayer: makeVisibleState,
     exportRecord,
+    canExportRecord,
     importRecord,
     createPuzzleState
   };
@@ -9613,6 +9859,7 @@ if (typeof module !== 'undefined' && module.exports) {
     lang: null,
     felt: 'pine',
     fourColor: false,
+    showBadges: true,
     sortMode: 'rank',
     trackerSort: 'key',
     aiLevel: 3,
@@ -9683,6 +9930,8 @@ if (typeof module !== 'undefined' && module.exports) {
   let gameState = null;
   let undoStack = [];
   let redoStack = [];
+  let undoDrawStack = [];
+  let redoDrawStack = [];
   let selectedCard = null;
   let hintedAction = null;
   let lastEval = null;
@@ -9696,6 +9945,8 @@ if (typeof module !== 'undefined' && module.exports) {
   let modalPlayMode = 'solo';
   let aiControllerEpoch = 0;
   let roundScored = false;
+  let activeShareText = '';
+  const confirmTimers = new Map();
 
   // P2P State (Mental Poker SRA Mode A + Mode B progressive draw + discard reshuffle)
   let transport = null;
@@ -9739,6 +9990,8 @@ if (typeof module !== 'undefined' && module.exports) {
     p2pMpSession = null;
     p2pActiveDrawSession = null;
     p2pDrawLookup = null;
+    undoDrawStack = [];
+    redoDrawStack = [];
     p2pSyncedRound = -1;
     p2pSyncedSeq = -1;
     p2pPendingAction = false;
@@ -9896,14 +10149,12 @@ if (typeof module !== 'undefined' && module.exports) {
 
   function applyAppearance() {
     document.documentElement.dataset.felt = prefs.felt || 'pine';
-    for (const id of ['feltSelect', 'helpFeltSelect']) {
-      const el = $(id);
-      if (el) el.value = prefs.felt || 'pine';
-    }
-    for (const id of ['fourColorToggle', 'helpFourColor']) {
-      const el = $(id);
-      if (el) el.checked = Boolean(prefs.fourColor);
-    }
+    const feltEl = $('feltSelect');
+    if (feltEl) feltEl.value = prefs.felt || 'pine';
+    const fcEl = $('fourColorToggle');
+    if (fcEl) fcEl.checked = Boolean(prefs.fourColor);
+    const sbEl = $('showBadgesToggle');
+    if (sbEl) sbEl.checked = prefs.showBadges !== false;
   }
 
   function isEvalAllowed() {
@@ -9996,6 +10247,8 @@ if (typeof module !== 'undefined' && module.exports) {
     p2pPendingAction = false;
     undoStack = [];
     redoStack = [];
+    undoDrawStack = [];
+    redoDrawStack = [];
 
     const o = opts || {};
     const roundNo = (o.resetRound || !gameState) ? 1 : (gameState.roundNo + 1);
@@ -10094,8 +10347,26 @@ if (typeof module !== 'undefined' && module.exports) {
     }, 480);
   }
 
+  function captureP2PDrawSnap() {
+    if (!p2pActiveDrawSession) return null;
+    return {
+      session: p2pActiveDrawSession,
+      stockCursor: p2pActiveDrawSession.plan ? p2pActiveDrawSession.plan.stockCursor : 0,
+      lookup: p2pDrawLookup ? p2pDrawLookup.slice() : null
+    };
+  }
+
+  function restoreP2PDrawSnap(snap) {
+    if (!snap) return;
+    p2pActiveDrawSession = snap.session;
+    if (p2pActiveDrawSession && p2pActiveDrawSession.plan) {
+      p2pActiveDrawSession.plan.stockCursor = snap.stockCursor;
+    }
+    p2pDrawLookup = snap.lookup ? snap.lookup.slice() : null;
+  }
+
   // Host draws next sealed card via Mental Poker Mode B (reshuffling public discards with a fresh SRA round when exhausted)
-  function hostDecryptNextDraw(discardPileAfterPlay, ownerSeat) {
+  function hostDecryptNextDraw(discardPileAfterPlay) {
     if (!p2pActiveDrawSession) return { card: -1, reshuffledIds: null };
     let fl = p2pActiveDrawSession.flipNextPublicCard();
     let reshuffledIds = null;
@@ -10113,15 +10384,6 @@ if (typeof module !== 'undefined' && module.exports) {
       fl = { slot: fl.slot, card: p2pDrawLookup[fl.card], tokens: fl.tokens };
     }
     if (fl) {
-      // Drawn replacement cards go into ownerSeat's private hand: never broadcast plaintext to opponents/spectators
-      if (Number.isInteger(ownerSeat) && ownerSeat !== p2pMySeat) {
-        for (const [pid, peer] of p2pPeers) {
-          if (peer.role === 'player' && peer.seat === ownerSeat) {
-            transport.sendTo(pid, { type: 'mp_card_key', scope: 'private', slot: fl.slot, card: fl.card, tokens: fl.tokens });
-            break;
-          }
-        }
-      }
       return { card: fl.card, reshuffledIds };
     }
     return { card: -1, reshuffledIds: null };
@@ -10157,13 +10419,14 @@ if (typeof module !== 'undefined' && module.exports) {
     }
 
     const prevSnapshot = Core.cloneState(gameState);
+    const prevDrawSnap = captureP2PDrawSnap();
     let workingState = gameState;
     let forcedDraw = undefined;
     let didReshuffle = false;
 
     if (playMode === 'p2p' && p2pIsHost && p2pMpSession && !isBustAct) {
       const predictedDiscard = gameState.discardPile.concat([action.card]);
-      const dRes = hostDecryptNextDraw(predictedDiscard, seat);
+      const dRes = hostDecryptNextDraw(predictedDiscard);
       if (dRes.card >= 0) {
         forcedDraw = dRes.card;
         if (dRes.reshuffledIds) {
@@ -10181,6 +10444,7 @@ if (typeof module !== 'undefined' && module.exports) {
       : Core.applyAction(workingState, seat, action, { forcedDraw });
 
     if (!res.ok) {
+      restoreP2PDrawSnap(prevDrawSnap);
       showToast(t('errInvalidAction'));
       return false;
     }
@@ -10189,6 +10453,8 @@ if (typeof module !== 'undefined' && module.exports) {
     }
     undoStack.push(prevSnapshot);
     redoStack = [];
+    undoDrawStack.push(prevDrawSnap);
+    redoDrawStack = [];
     gameState = res.state;
     selectedCard = null;
     hintedAction = null;
@@ -10302,7 +10568,9 @@ if (typeof module !== 'undefined' && module.exports) {
     const prevEpoch = gameState.controllerEpoch || 0;
     const prevSeen = Array.isArray(gameState.seenReqIds) ? gameState.seenReqIds.slice() : [];
     redoStack.push(Core.cloneState(gameState));
+    redoDrawStack.push(captureP2PDrawSnap());
     const popped = undoStack.pop();
+    restoreP2PDrawSnap(undoDrawStack.pop());
     popped.seq = prevSeq + 1;
     popped.controllerEpoch = prevEpoch + 1;
     popped.seenReqIds = prevSeen;
@@ -10323,7 +10591,9 @@ if (typeof module !== 'undefined' && module.exports) {
     const prevEpoch = gameState.controllerEpoch || 0;
     const prevSeen = Array.isArray(gameState.seenReqIds) ? gameState.seenReqIds.slice() : [];
     undoStack.push(Core.cloneState(gameState));
+    undoDrawStack.push(captureP2PDrawSnap());
     const popped = redoStack.pop();
+    restoreP2PDrawSnap(redoDrawStack.pop());
     popped.seq = prevSeq + 1;
     popped.controllerEpoch = prevEpoch + 1;
     popped.seenReqIds = prevSeen;
@@ -10693,7 +10963,7 @@ if (typeof module !== 'undefined' && module.exports) {
         btn.className = 'card-btn';
         if (isSel) btn.classList.add('selected');
         if (myTurn && !legal) btn.classList.add('illegal');
-        if (Core.isKeyCard(id, gameState.rules)) btn.classList.add('key-glow');
+        if (prefs.showBadges !== false && Core.isKeyCard(id, gameState.rules)) btn.classList.add('key-glow');
         if (isHint) btn.classList.add('hinted');
         btn.dataset.cardId = String(id);
         btn.setAttribute('aria-pressed', isSel ? 'true' : 'false');
@@ -10704,7 +10974,7 @@ if (typeof module !== 'undefined' && module.exports) {
           selected: isSel,
           hinted: isHint
         });
-        const eff = effectBadgeText(id, gameState.rules);
+        const eff = prefs.showBadges !== false ? effectBadgeText(id, gameState.rules) : '';
         if (eff) {
           const pip = document.createElement('span');
           const f = PC.faceOf(id);
@@ -10721,14 +10991,14 @@ if (typeof module !== 'undefined' && module.exports) {
             showToast(t('cardExceeds99'));
             return;
           }
-          if (selectedCard === id && opts.length === 1) {
-            commitAction(viewingSeat, opts[0]);
-            return;
-          }
           selectedCard = selectedCard === id ? null : id;
           renderSeats();
           renderActionChoiceBar();
           renderHand();
+        };
+        btn.ondblclick = () => {
+          if (!myTurn || !legal) return;
+          if (opts.length === 1) commitAction(viewingSeat, opts[0]);
         };
         handEl.append(btn);
       }
@@ -10765,7 +11035,6 @@ if (typeof module !== 'undefined' && module.exports) {
 
     $('hintBtn').disabled = !myTurn;
     $('sortBtn').textContent = prefs.sortMode === 'suit' ? t('sortSuit') : t('sortRank');
-    $('clearSelBtn').disabled = selectedCard === null;
   }
 
   function renderScoreboard() {
@@ -11579,8 +11848,9 @@ if (typeof module !== 'undefined' && module.exports) {
     return base + '?' + params.toString() + '#' + hash.toString();
   }
 
-  function openShareDialog(overrideUrl, overrideDesc) {
+  function openShareDialog(overrideUrl, overrideDesc, reportText) {
     const url = overrideUrl || buildShareUrl();
+    activeShareText = reportText || '';
     $('shareUrlInput').value = url;
     $('shareDesc').textContent = overrideDesc || (playMode === 'p2p' && p2pRoomCode
       ? t('shareRoomDesc', { code: p2pRoomCode })
@@ -11593,8 +11863,43 @@ if (typeof module !== 'undefined' && module.exports) {
     } catch {
       qrBox.textContent = url;
     }
+    const canRec = Boolean(gameState && playMode !== 'p2p' && Core.canExportRecord(gameState));
+    const recBtn = $('shareCopyRecordBtn');
+    if (recBtn) recBtn.hidden = !canRec;
     $('shareNativeBtn').hidden = !(typeof navigator.share === 'function');
     $('shareDialog').showModal();
+  }
+
+  function buildResultShareReport() {
+    if (!gameState || gameState.winner === null) return '';
+    const winnerName = gameState.seatNames[gameState.winner] || t('you');
+    return t('shareBattleReport', {
+      name: winnerName,
+      rule: ruleSummaryLabel(),
+      moves: gameState.history.length
+    });
+  }
+
+  function runTwoTapConfirm(btn, key, toastMsg, actionFn) {
+    if (btn && btn.dataset.armed === '1') {
+      clearTimeout(confirmTimers.get(key));
+      confirmTimers.delete(key);
+      btn.dataset.armed = '';
+      btn.classList.remove('armed-confirm');
+      actionFn();
+      return;
+    }
+    if (btn) {
+      btn.dataset.armed = '1';
+      btn.classList.add('armed-confirm');
+      clearTimeout(confirmTimers.get(key));
+      confirmTimers.set(key, setTimeout(() => {
+        btn.dataset.armed = '';
+        btn.classList.remove('armed-confirm');
+        confirmTimers.delete(key);
+      }, 3500));
+    }
+    showToast(toastMsg);
   }
 
   function copyText(text, okMsg) {
@@ -11666,7 +11971,10 @@ if (typeof module !== 'undefined' && module.exports) {
     };
 
     $('shareBtn').onclick = () => openShareDialog();
-    $('resultShareBtn').onclick = () => openShareDialog();
+    $('resultShareBtn').onclick = () => {
+      const report = buildResultShareReport();
+      openShareDialog(null, report || null, report);
+    };
     $('help').onclick = () => $('helpDialog').showModal();
     $('close').onclick = () => $('helpDialog').close();
 
@@ -11694,18 +12002,24 @@ if (typeof module !== 'undefined' && module.exports) {
       savePrefs();
       renderHand();
     };
-    $('clearSelBtn').onclick = () => {
+    $('tableFelt').addEventListener('click', ev => {
+      if (selectedCard === null) return;
+      if (ev.target.closest('button, .seat-chip, .action-choice-bar')) return;
       selectedCard = null;
       hintedAction = null;
       renderSeats();
       renderActionChoiceBar();
       renderHand();
-    };
+    });
 
     $('undoBtn').onclick = handleUndo;
     $('redoBtn').onclick = handleRedo;
     $('evalToggleBtn').onclick = toggleEval;
-    $('newRoundBtn').onclick = () => startNewRound();
+    $('newRoundBtn').onclick = () => {
+      const midGame = gameState && gameState.phase === 'playing' && gameState.history.length > 0;
+      if (!midGame) { startNewRound(); return; }
+      runTwoTapConfirm($('newRoundBtn'), 'newRound', t('confirmNewRound'), () => startNewRound());
+    };
     $('resultNextBtn').onclick = () => startNewRound();
     $('resultReplayBtn').onclick = () => {
       reviewOverlayHidden = true;
@@ -11720,16 +12034,14 @@ if (typeof module !== 'undefined' && module.exports) {
 
     const mUndo = $('mUndoBtn');
     const mEval = $('mEvalBtn');
-    const mNew = $('mNewBtn');
     const mMode = $('mModeBtn');
     if (mUndo) mUndo.onclick = handleUndo;
     if (mEval) mEval.onclick = toggleEval;
-    if (mNew) mNew.onclick = () => startNewRound();
     if (mMode) mMode.onclick = () => $('modeBtn').click();
 
     $('modeBtn').onclick = () => {
       modalPlayMode = playMode;
-      for (const b of document.querySelectorAll('#modeSegRow .seg-btn')) {
+      for (const b of document.querySelectorAll('#modeSegRow .seg-btn[data-mode]')) {
         b.classList.toggle('active', b.dataset.mode === modalPlayMode);
       }
       $('p2pLobbyBox').hidden = modalPlayMode !== 'p2p';
@@ -11740,11 +12052,16 @@ if (typeof module !== 'undefined' && module.exports) {
     };
 
     $('resetScoreBtn').onclick = () => {
-      if (isMultiScoreMode()) { prefs.multiScores = zeroScores(); prefs.multiRounds = 0; }
-      else { prefs.soloScores = zeroScores(); prefs.soloRounds = 0; }
-      savePrefs();
-      renderScoreboard();
-      showToast(t('scoreResetDone'));
+      const hasScore = currentTotals().some(v => v !== 0);
+      const doReset = () => {
+        if (isMultiScoreMode()) { prefs.multiScores = zeroScores(); prefs.multiRounds = 0; }
+        else { prefs.soloScores = zeroScores(); prefs.soloRounds = 0; }
+        savePrefs();
+        renderScoreboard();
+        showToast(t('scoreResetDone'));
+      };
+      if (!hasScore) { doReset(); return; }
+      runTwoTapConfirm($('resetScoreBtn'), 'resetScore', t('confirmResetScore'), doReset);
     };
 
     $('trackerSortBtn').onclick = () => {
@@ -11757,6 +12074,21 @@ if (typeof module !== 'undefined' && module.exports) {
       const pz = Core.PUZZLES.find(p => p.id === gameState.puzzleId);
       if (pz) showToast(t(pz.hintKey));
     };
+    const pRetry = $('puzzleRetryBtn');
+    if (pRetry) {
+      pRetry.onclick = () => {
+        if (gameState && gameState.puzzleId) startNewRound({ puzzleId: gameState.puzzleId, resetRound: true });
+      };
+    }
+    const pNext = $('puzzleNextBtn');
+    if (pNext) {
+      pNext.onclick = () => {
+        if (!gameState || !gameState.puzzleId) return;
+        const idx = Core.PUZZLES.findIndex(p => p.id === gameState.puzzleId);
+        const nextPz = Core.PUZZLES[(idx + 1) % Core.PUZZLES.length];
+        if (nextPz) startNewRound({ puzzleId: nextPz.id, resetRound: true });
+      };
+    }
 
     for (const btn of document.querySelectorAll('.tab-btn')) {
       btn.onclick = () => setActiveTab(btn.dataset.tabTarget);
@@ -11795,16 +12127,31 @@ if (typeof module !== 'undefined' && module.exports) {
     };
 
     // Mode dialog controls
-    for (const b of document.querySelectorAll('#modeSegRow .seg-btn')) {
+    for (const b of document.querySelectorAll('#modeSegRow .seg-btn[data-mode]')) {
       b.onclick = () => {
         modalPlayMode = b.dataset.mode;
-        for (const x of document.querySelectorAll('#modeSegRow .seg-btn')) x.classList.toggle('active', x === b);
+        for (const x of document.querySelectorAll('#modeSegRow .seg-btn[data-mode]')) x.classList.toggle('active', x === b);
         $('p2pLobbyBox').hidden = modalPlayMode !== 'p2p';
         if (modalPlayMode === 'local') {
           seatTypes[0] = 'human';
           seatTypes[1] = 'human';
         }
         renderSeatConfigUI(Number($('rPlayerCount').value));
+      };
+    }
+    const modePuzzlesBtn = $('modePuzzlesBtn');
+    if (modePuzzlesBtn) {
+      modePuzzlesBtn.onclick = () => {
+        $('modeDialog').close();
+        renderPuzzleList();
+        $('puzzleDialog').showModal();
+      };
+    }
+    const modeNewRoundBtn = $('modeNewRoundBtn');
+    if (modeNewRoundBtn) {
+      modeNewRoundBtn.onclick = () => {
+        $('modeDialog').close();
+        startNewRound();
       };
     }
     for (const b of document.querySelectorAll('#presetSegRow .seg-btn')) {
@@ -11841,7 +12188,10 @@ if (typeof module !== 'undefined' && module.exports) {
       rules = readRulesFromInputs();
       assistPolicy = $('assistPolicySelect').value;
       startP2PRoom({ isHost: true, role: 'player' });
-      showToast(t('roomCreatedToast', { code: p2pRoomCode }));
+      if (p2pRoomCode) {
+        $('modeDialog').close();
+        showToast(t('roomCreatedToast', { code: p2pRoomCode }));
+      }
     };
     $('joinRoomBtn').onclick = () => {
       const code = window.NinetyNineP2P ? window.NinetyNineP2P.normalizeRoomCode($('joinRoomInput').value) : '';
@@ -11850,6 +12200,7 @@ if (typeof module !== 'undefined' && module.exports) {
         return;
       }
       startP2PRoom({ isHost: false, roomCode: code, role: 'player' });
+      $('modeDialog').close();
     };
     $('spectateBtn').onclick = () => {
       const code = window.NinetyNineP2P ? window.NinetyNineP2P.normalizeRoomCode($('joinRoomInput').value) : '';
@@ -11858,6 +12209,7 @@ if (typeof module !== 'undefined' && module.exports) {
         return;
       }
       startP2PRoom({ isHost: false, roomCode: code, role: 'spectator' });
+      $('modeDialog').close();
     };
     $('leaveToAiBtn').onclick = () => {
       if (transport) {
@@ -11878,34 +12230,49 @@ if (typeof module !== 'undefined' && module.exports) {
       renderAll();
     };
 
-    // Appearance controls synced between Mode dialog & Help dialog
-    const bindFelt = el => {
-      if (!el) return;
-      el.onchange = () => {
-        prefs.felt = el.value;
+    // Appearance controls
+    const feltSel = $('feltSelect');
+    if (feltSel) {
+      feltSel.onchange = () => {
+        prefs.felt = feltSel.value;
         savePrefs();
         applyAppearance();
       };
-    };
-    bindFelt($('feltSelect'));
-    bindFelt($('helpFeltSelect'));
-
-    const bindFourColor = el => {
-      if (!el) return;
-      el.onchange = () => {
-        prefs.fourColor = el.checked;
+    }
+    const fcToggle = $('fourColorToggle');
+    if (fcToggle) {
+      fcToggle.onchange = () => {
+        prefs.fourColor = fcToggle.checked;
         savePrefs();
         applyAppearance();
         renderAll();
       };
-    };
-    bindFourColor($('fourColorToggle'));
-    bindFourColor($('helpFourColor'));
+    }
+    const sbToggle = $('showBadgesToggle');
+    if (sbToggle) {
+      sbToggle.onchange = () => {
+        prefs.showBadges = sbToggle.checked;
+        savePrefs();
+        renderHand();
+      };
+    }
 
     // Record IO Dialog
     $('ioBtn').onclick = () => {
-      $('ioTextarea').value = Core.exportRecord(gameState);
-      $('ioStatus').textContent = '';
+      const canExport = Boolean(gameState && playMode !== 'p2p' && Core.canExportRecord(gameState));
+      if (canExport) {
+        $('ioTextarea').value = Core.exportRecord(gameState);
+        $('ioTextarea').placeholder = '';
+        $('ioStatus').textContent = '';
+        $('ioCopyBtn').disabled = false;
+        $('ioDownloadBtn').disabled = false;
+      } else {
+        $('ioTextarea').value = '';
+        $('ioTextarea').placeholder = t('p2pRecordUnavailable');
+        $('ioStatus').textContent = t('p2pRecordUnavailable');
+        $('ioCopyBtn').disabled = true;
+        $('ioDownloadBtn').disabled = true;
+      }
       $('ioDialog').showModal();
     };
     $('ioCopyBtn').onclick = () => copyText($('ioTextarea').value, t('copied'));
@@ -11939,11 +12306,22 @@ if (typeof module !== 'undefined' && module.exports) {
     };
 
     // Share Dialog
-    $('shareCopyLinkBtn').onclick = () => copyText($('shareUrlInput').value, t('copied'));
-    $('shareCopyRecordBtn').onclick = () => copyText(Core.exportRecord(gameState), t('copied'));
+    $('shareCopyLinkBtn').onclick = () => {
+      const url = $('shareUrlInput').value;
+      copyText(activeShareText ? activeShareText + '\n' + url : url, t('copied'));
+    };
+    $('shareCopyRecordBtn').onclick = () => {
+      if (!gameState || playMode === 'p2p' || !Core.canExportRecord(gameState)) {
+        showToast(t('p2pRecordUnavailable'));
+        return;
+      }
+      copyText(Core.exportRecord(gameState), t('copied'));
+    };
     $('shareNativeBtn').onclick = () => {
       if (typeof navigator.share === 'function') {
-        navigator.share({ title: t('appTitle'), url: $('shareUrlInput').value }).catch(() => {});
+        const payload = { title: t('appTitle'), url: $('shareUrlInput').value };
+        if (activeShareText) payload.text = activeShareText;
+        navigator.share(payload).catch(() => {});
       }
     };
 
@@ -11954,11 +12332,49 @@ if (typeof module !== 'undefined' && module.exports) {
     };
     $('fatalReloadBtn').onclick = () => location.replace(location.href);
 
-    // Keyboard shortcuts (? -> Help, Esc -> close)
+    // Keyboard shortcuts (? -> Help, 1-5 -> select card, Enter -> play, Z -> undo, H -> hint, Esc -> deselect)
     document.addEventListener('keydown', ev => {
-      if (ev.key === '?' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+      if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+      if (document.querySelector('dialog[open]')) return;
+      if (ev.key === '?') {
         ev.preventDefault();
         $('helpDialog').showModal();
+        return;
+      }
+      if (ev.key === 'Escape' && selectedCard !== null) {
+        selectedCard = null;
+        hintedAction = null;
+        renderSeats();
+        renderActionChoiceBar();
+        renderHand();
+        return;
+      }
+      if (/^[1-5]$/.test(ev.key) && isMyActiveTurn() && !curtainLocked) {
+        const idx = Number(ev.key) - 1;
+        const btns = document.querySelectorAll('#playerHand .card-btn');
+        if (btns[idx] && !btns[idx].disabled) {
+          ev.preventDefault();
+          btns[idx].click();
+        }
+        return;
+      }
+      if (ev.key === 'Enter' && isMyActiveTurn() && !curtainLocked) {
+        const pBtn = $('primaryActionBtn');
+        if (pBtn && !pBtn.disabled) {
+          ev.preventDefault();
+          pBtn.click();
+        }
+        return;
+      }
+      if ((ev.key === 'z' || ev.key === 'Z') && !curtainLocked) {
+        ev.preventDefault();
+        handleUndo();
+        return;
+      }
+      if ((ev.key === 'h' || ev.key === 'H') && isMyActiveTurn() && !curtainLocked) {
+        ev.preventDefault();
+        handleHint();
       }
     });
   }

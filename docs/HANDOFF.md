@@ -14,7 +14,7 @@
 - 家族四件套：`poker-cards.js`、`mental-poker.js`（257-bit $Q_p$ SRA Mode A + Mode B 逐張解密 + 棄牌重洗 SRA）、`p2p-net.js`（獨立前綴 `taione-n99-`、離線單檔排除）、`qr.js`。
 - 介面與語系：`index.html`、`style.css`、`app.js`、`locales.js`（18 語系，266 鍵）。
 - 儲存鍵：`ninety-nine:state:v1`（`schemaVersion: 1`，單機 `soloScores` 與多人 `multiScores` 分離，讀寫皆包 `try/catch`）。
-- 版本與快取：`version.js`（`v001`）、`sw.js`（隔離瀏覽器自動更新與手動安裝版）、`offline.html`（排除 `site.js`/`download.js`/`versions.js`/`p2p-net.js`，保留 R042 `moreApps` 與許願箱連結白名單）。
+- 版本與快取：`version.js`（`v002`）、`sw.js`（隔離瀏覽器自動更新與手動安裝版）、`offline.html`（排除 `site.js`/`download.js`/`versions.js`/`p2p-net.js`，保留 R042 `moreApps` 與許願箱連結白名單）。
 
 ## 單檔離線版產生與驗收、授權和素材來源
 - `node tools/offline.mjs` 產生 `offline.html`，已通過 `verify.mjs` 與實機 `file://` 煙霧測試。
@@ -70,6 +70,11 @@ node tools/publish-app.mjs ninety-nine --sync --queue
   - 新增 `tools/state-test.mjs`（串接 `webapp-kit/tools/shared-invariants.mjs`）：`node --expose-gc tools/state-test.mjs` 與 `node tools/state-test.mjs` 皆驗收通過（1,000 games, 0 errors；無強制 GC 時單次字串峰值約 68.7MB 故設 `maxHeapGrowthMB: 120`，`--expose-gc` 實證低於 50MB 無持續爬升）。
   - 重建 `offline.html` 並通過 `verify.mjs`（16/16）、`stability-lint.mjs`（0/0）、`test-differential.mjs`（2,400 局）、`test-properties.mjs`、`test-mutation.mjs`（12/12 KILLED）與 `test-crypto-p2p.mjs`。
   - `[KNOWN_BUGS_CANDIDATE]` P2P 房主必須先唯讀預檢動作合法性再執行 Mode B 逐張解密／重洗（防非法動作消耗牌庫或就地突變），且補進玩家私手的牌嚴禁以 `scope: 'public'` 廣播明文，須僅 `sendTo` 該座位持有者。
+- **2026-12-26 `v002` 依 `docs/REVIEW.md` Top 3 與關鍵 Bug 全量修繕**：
+  - **手機底部三排收斂為兩排（≥44px 熱區）＋主按鈕焦點＋防誤觸**：修正 `.table-felt .act-btn.primary` 為深松綠白字（`#38574a`）；改為再點已選牌即取消選取（支援雙擊直接出牌與點牌桌空白處取消，移除冗餘 `#clearSelBtn`）；將 `#sortBtn` 移至 `#seatSelf` 右側膠囊；手機版將 `.hand-actions` 與 `.mobile-quick-bar` 合併成單排 `.action-dock`（共兩排含 `.mobile-tabs`，全部按鈕 `min-height: 44px`），並為桌機 `↺ 新一局` 與 `歸零` 加上 3.5 秒兩段確認（R099）＋ Top Layer Toast（R098）。
+  - **修復 P2P 牌譜 `"??"` 損毀、悔棋抽牌索引與誠實化文案**：`ninetynine-core.js` 新增 `canExportRecord()` 並於 `exportRecord()` 攔截含未公開／封存暗牌狀態，避免輸出 `"??"` 導致還原炸裂；`app.js` 於 P2P 模式封鎖匯出並提示僅可貼上單機牌譜；`commitAction`/`applyUndoStep`/`handleRedo` 同步保存並回溯 `p2pActiveDrawSession.plan.stockCursor` 與 `p2pDrawLookup`；移除未使用的 `mp_card_key` 孤兒封包；`Create Room`/`Join`/`Spectate` 成功後自動關閉 `#modeDialog`；全面將 18 語系與 `README.md` 的「零信任」／「Clamp to 0」／「Handover Keys」改為誠實白話描述。
+  - **殘局曝光、重試與戰報分享＋資訊減法＋快捷鍵**：`#modeDialog` 新增顯眼「10 道經典殘局」入口、`#puzzleBanner` 補齊「重試本題」與「下一題」、`#resultShareBtn` 預填勝出回合戰績文案；84 格 52 張記牌矩陣改為預設收合之 `<details>`、移除 `#helpDialog` 重複外觀設定並新增手牌角標開關；補齊桌面快捷鍵（`1–5`、`Enter`、`Z`、`H`、`Esc`）。
+  - 驗收：`node tools/offline.mjs` 重建 `offline.html`，通過 `verify.mjs`（16/16）、`stability-lint.mjs`（0/0）、`test-properties.mjs`、`test-crypto-p2p.mjs`、`test-e2e-edge.mjs`（雙視窗／6P／雙分頁 P2P／ar-rtl／de／offline 全 0px 溢位 0 錯誤）、`stability-smoke.mjs`（5/5）與 `state-test.mjs`（1,000 局）。
 - 待實機：iPhone Safari PWA 安裝版、Android Chrome 雙機跨網 WebRTC 實連與 90 秒重連視窗。
 
 ## 已知限制與下一步

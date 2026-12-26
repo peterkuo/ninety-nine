@@ -338,6 +338,7 @@ html[data-felt="linen"] .center-arena { background: rgba(255, 255, 255, 0.30); }
   background: linear-gradient(145deg, #3f6b5a, #28463a);
   border: 1.5px solid #ebe4d5;
   box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.25), 5px 5px 0 rgba(235, 228, 213, 0.22);
+  pointer-events: none;
 }
 .stock-count {
   position: relative;
@@ -347,6 +348,7 @@ html[data-felt="linen"] .center-arena { background: rgba(255, 255, 255, 0.30); }
   color: #fff;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
   font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
 .pile-lbl {
   font-size: 0.72rem;
@@ -382,6 +384,7 @@ html[data-felt="linen"] .reshuffle-badge { color: #7a4b00; }
   justify-content: center;
   color: var(--felt-muted);
   font-size: 1.2rem;
+  pointer-events: none;
 }
 
 /* Giant Circular 0 -> 99 Gauge */
@@ -631,6 +634,7 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
   border-radius: 999px;
   background: #f0c969;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
 }
 .card-btn.hinted::after {
   content: "";
@@ -641,6 +645,7 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
   height: 4px;
   border-radius: 999px;
   background: #59c983;
+  pointer-events: none;
 }
 .eff-pip {
   position: absolute;
@@ -655,6 +660,7 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  pointer-events: none;
 }
 .eff-pip.kill { background: #b83227; }
 .eff-pip.save { background: #22201d; border: 1px solid #f0c969; color: #fde3a0; }
@@ -664,6 +670,7 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
   width: 100%;
   height: 100%;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+  pointer-events: none;
 }
 
 .action-dock {
@@ -1053,13 +1060,21 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
 
 /* Evaluation Panel */
 .status-pill {
-  font-size: 0.7rem;
-  padding: 1px 7px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  min-height: 26px;
   border-radius: 999px;
+  border: 1px solid var(--line);
   background: var(--surface-2);
   color: var(--muted);
+  cursor: pointer;
+  line-height: 1.2;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
 }
-.status-pill.on { background: #d8ebe0; color: #1f4d35; }
+.status-pill:hover:not(:disabled) { border-color: var(--accent); color: var(--ink); }
+.status-pill.on { background: #d8ebe0; border-color: #7eb896; color: #1f4d35; }
+.status-pill:disabled { opacity: 0.52; cursor: not-allowed; }
 .eval-body { font-size: 0.8rem; display: flex; flex-direction: column; gap: 6px; }
 .eval-empty { margin: 0; color: var(--muted); }
 .eval-summary {
@@ -1110,6 +1125,7 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
   z-index: 20;
 }
 .result-card {
+  position: relative;
   width: min(560px, 100%);
   max-height: 92%;
   overflow-y: auto;
@@ -1122,7 +1138,18 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
   flex-direction: column;
   gap: 10px;
 }
-.result-title { margin: 0; font-size: 1.15rem; }
+.result-close-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  font-size: 1.05rem;
+}
+html[dir="rtl"] .result-close-btn { right: auto; left: 10px; }
+.result-title { margin: 0; padding-inline-end: 38px; font-size: 1.15rem; }
 .result-sub { margin: 0; font-size: 0.85rem; color: var(--muted); }
 .result-crypto {
   padding: 5px 9px;
@@ -1299,6 +1326,85 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
   max-width: calc(100vw - 24px); text-align: center;
 }
 
+/* Desktop >= 960px: Left 100% full-height felt table, topbar tucked cleanly at top of right sidebar */
+@media (min-width: 960px) {
+  .app-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(308px, 344px);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 8px;
+    padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) 8px 8px;
+  }
+  .workspace { display: contents; }
+  .pane-table { grid-column: 1; grid-row: 1 / 3; min-height: 0; }
+  .topbar {
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 4px 2px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand-row {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .top-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .lang-select { flex: 1 1 auto; }
+  .pane-side {
+    grid-column: 2;
+    grid-row: 2;
+    padding-top: 8px;
+  }
+  /* Scale desktop full-height card table to fill available width/height comfortably */
+  .table-felt { padding: 12px 18px 14px; gap: 10px; }
+  .opp-seats { gap: 10px; min-height: 48px; }
+  .seat-chip { padding: 6px 12px; font-size: 0.86rem; gap: 7px; }
+  .seat-name { max-width: 132px; }
+  .arena-grid {
+    grid-template-columns: minmax(84px, 128px) auto minmax(84px, 128px);
+    gap: clamp(20px, 3.2vw, 44px);
+    max-width: 640px;
+  }
+  .pile-stack, .empty-card-slot {
+    width: clamp(68px, min(7vw, 13vh), 96px);
+    height: auto;
+    aspect-ratio: 70 / 100;
+  }
+  .last-played-slot {
+    width: clamp(72px, min(7.6vw, 14vh), 104px);
+    height: auto;
+    aspect-ratio: 70 / 100;
+  }
+  .stock-count { font-size: 1.4rem; }
+  .dial-wrap {
+    width: clamp(192px, min(20vw, 31vh), 252px);
+    height: clamp(192px, min(20vw, 31vh), 252px);
+  }
+  .dial-num { font-size: clamp(3.9rem, min(5.5vw, 8.2vh), 5.2rem); }
+  .dial-caption { font-size: 0.78rem; }
+  .dir-badge { font-size: 0.8rem; padding: 3px 11px; }
+  .turn-banner { font-size: 1.05rem; }
+  .player-hand {
+    min-height: clamp(136px, 21vh, 198px);
+    gap: clamp(10px, 1.4vw, 18px);
+    padding: 18px 6px 6px;
+  }
+  .card-btn {
+    width: clamp(86px, min(9.8vw, 15.6vh), 128px);
+    height: auto;
+    aspect-ratio: 70 / 100;
+  }
+  .card-btn.selected { transform: translateY(-20px); }
+  .self-chip { padding: 5px 13px; font-size: 0.88rem; }
+  .side-toolbar { gap: 4px; }
+  .tool-btn { font-size: 0.78rem; padding: 0 5px; }
+}
+
 /* Mobile <= 959px: Full-Viewport Table + 4 Lightweight Bottom Tabs (0px horizontal overflow) */
 @media (max-width: 959px) {
   .topbar { flex-wrap: wrap; padding: 4px 8px 5px; gap: 4px; }
@@ -1379,6 +1485,7 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
   .rules-grid, .seat-config-box, .puzzle-list { grid-template-columns: minmax(0, 1fr); }
   .side-toolbar { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1fr); }
   .tool-btn { font-size: 0.72rem; padding: 0 4px; }
+  .status-pill { min-height: 36px; padding: 0 12px; }
   .app-toast { inset: auto auto 56px 50%; }
 }
 
@@ -1507,6 +1614,7 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
           <!-- End-of-Round Showdown Overlay -->
           <div id="roundResult" class="round-result" hidden>
             <div class="result-card">
+              <button id="resultCloseBtn" type="button" class="icon-btn result-close-btn" aria-label="Close">×</button>
               <h2 id="resultHeadline" class="result-title">Round Complete</h2>
               <p id="resultSub" class="result-sub"></p>
               <div id="resultCrypto" class="result-crypto" hidden></div>
@@ -1594,7 +1702,7 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
         <section class="side-card panel-eval" aria-label="Evaluation">
           <div class="card-head">
             <h2 data-text="evalTitle">◎ Evaluation</h2>
-            <span id="evalStatusTag" class="status-pill">Off</span>
+            <button id="evalStatusTag" type="button" class="status-pill" aria-pressed="false" title="◎ Eval">Off</button>
           </div>
           <div id="evalBody" class="eval-body">
             <p class="eval-empty" data-text="evalPrompt">Enable “◎ Eval” to see survival odds, recommended plays, target suggestions, and remaining action-card ratio.</p>
@@ -1969,6 +2077,7 @@ const messages = {
     "reshuffleTag": "Reshuffled ×{n}",
     "outBadge": "OUT",
     "you": "You",
+    "southYou": "South (You)",
     "west": "West",
     "north": "North",
     "east": "East",
@@ -2246,6 +2355,7 @@ const messages = {
     "reshuffleTag": "重洗 ×{n}",
     "outBadge": "淘汰",
     "you": "你",
+    "southYou": "南家（你）",
     "west": "西家",
     "north": "北家",
     "east": "東家",
@@ -2523,6 +2633,7 @@ const messages = {
     "reshuffleTag": "重洗 ×{n}",
     "outBadge": "淘汰",
     "you": "你",
+    "southYou": "南家（你）",
     "west": "西家",
     "north": "北家",
     "east": "东家",
@@ -2800,6 +2911,7 @@ const messages = {
     "reshuffleTag": "Reshuffled ×{n}",
     "outBadge": "OUT",
     "you": "あなた",
+    "southYou": "南（あなた）",
     "west": "西",
     "north": "北",
     "east": "東",
@@ -3077,6 +3189,7 @@ const messages = {
     "reshuffleTag": "Reshuffled ×{n}",
     "outBadge": "OUT",
     "you": "나",
+    "southYou": "남 (나)",
     "west": "서",
     "north": "북",
     "east": "동",
@@ -3354,6 +3467,7 @@ const messages = {
     "reshuffleTag": "Reshuffled ×{n}",
     "outBadge": "OUT",
     "you": "Tú",
+    "southYou": "Sur (Tú)",
     "west": "Oeste",
     "north": "Norte",
     "east": "Este",
@@ -3631,6 +3745,7 @@ const messages = {
     "reshuffleTag": "Reshuffled ×{n}",
     "outBadge": "OUT",
     "you": "Você",
+    "southYou": "Sul (Você)",
     "west": "Oeste",
     "north": "Norte",
     "east": "Leste",
@@ -3908,6 +4023,7 @@ const messages = {
     "reshuffleTag": "Reshuffled ×{n}",
     "outBadge": "OUT",
     "you": "Vous",
+    "southYou": "Sud (Vous)",
     "west": "Ouest",
     "north": "Nord",
     "east": "Est",
@@ -4185,6 +4301,7 @@ const messages = {
     "reshuffleTag": "Reshuffled ×{n}",
     "outBadge": "OUT",
     "you": "Du",
+    "southYou": "Süd (Du)",
     "west": "West",
     "north": "Nord",
     "east": "Ost",
@@ -4462,6 +4579,7 @@ const messages = {
     "reshuffleTag": "Reshuffled ×{n}",
     "outBadge": "OUT",
     "you": "Tu",
+    "southYou": "Sud (Tu)",
     "west": "Ovest",
     "north": "Nord",
     "east": "Est",
@@ -4739,6 +4857,7 @@ const messages = {
     "reshuffleTag": "Reshuffled ×{n}",
     "outBadge": "OUT",
     "you": "Вы",
+    "southYou": "Юг (Вы)",
     "west": "Запад",
     "north": "Север",
     "east": "Восток",
@@ -5016,6 +5135,7 @@ const messages = {
     "reshuffleTag": "Reshuffled ×{n}",
     "outBadge": "OUT",
     "you": "Sen",
+    "southYou": "Güney (Sen)",
     "west": "Batı",
     "north": "Kuzey",
     "east": "Doğu",
@@ -5293,6 +5413,7 @@ const messages = {
     "reshuffleTag": "Reshuffled ×{n}",
     "outBadge": "OUT",
     "you": "أنت",
+    "southYou": "الجنوب (أنت)",
     "west": "غرب",
     "north": "شمال",
     "east": "شرق",
@@ -5570,6 +5691,7 @@ const messages = {
     "reshuffleTag": "Reshuffled ×{n}",
     "outBadge": "OUT",
     "you": "आप",
+    "southYou": "दक्षिण (आप)",
     "west": "पश्चिम",
     "north": "उत्तर",
     "east": "पूर्व",
@@ -5847,6 +5969,7 @@ const messages = {
     "reshuffleTag": "Reshuffled ×{n}",
     "outBadge": "OUT",
     "you": "আপনি",
+    "southYou": "দক্ষিণ (আপনি)",
     "west": "পশ্চিম",
     "north": "উত্তর",
     "east": "পূর্ব",
@@ -6124,6 +6247,7 @@ const messages = {
     "reshuffleTag": "Reshuffled ×{n}",
     "outBadge": "OUT",
     "you": "Anda",
+    "southYou": "Selatan (Anda)",
     "west": "Barat",
     "north": "Utara",
     "east": "Timur",
@@ -6401,6 +6525,7 @@ const messages = {
     "reshuffleTag": "Reshuffled ×{n}",
     "outBadge": "OUT",
     "you": "Bạn",
+    "southYou": "Nam (Bạn)",
     "west": "Tây",
     "north": "Bắc",
     "east": "Đông",
@@ -6678,6 +6803,7 @@ const messages = {
     "reshuffleTag": "Reshuffled ×{n}",
     "outBadge": "OUT",
     "you": "คุณ",
+    "southYou": "ใต้ (คุณ)",
     "west": "ตะวันตก",
     "north": "เหนือ",
     "east": "ตะวันออก",
@@ -10117,6 +10243,11 @@ if (typeof module !== 'undefined' && module.exports) {
     const offlineEl = $('offline');
     if (offlineEl) offlineEl.setAttribute('download', 'ninety-nine.html');
 
+    const rcBtn = $('resultCloseBtn');
+    if (rcBtn) rcBtn.setAttribute('aria-label', t('close'));
+    const evalTag = $('evalStatusTag');
+    if (evalTag) evalTag.setAttribute('title', t('evalBtn'));
+
     renderAll();
   }
 
@@ -10137,13 +10268,13 @@ if (typeof module !== 'undefined' && module.exports) {
   }
 
   function defaultSeatNames(n) {
-    if (playMode === 'local') {
+    if (playMode === 'local' || playMode === 'p2p') {
       return Array.from({ length: n }, (_, i) => t('seatLabel', { n: i + 1 }));
     }
-    const labels = [t('you'), t('west'), t('north'), t('east'), t('seatLabel', { n: 5 }), t('seatLabel', { n: 6 })];
-    if (n === 2) return [t('you'), t('north')];
-    if (n === 3) return [t('you'), t('west'), t('east')];
-    if (n === 4) return [t('you'), t('west'), t('north'), t('east')];
+    const labels = [t('southYou'), t('west'), t('north'), t('east'), t('seatLabel', { n: 5 }), t('seatLabel', { n: 6 })];
+    if (n === 2) return [t('southYou'), t('north')];
+    if (n === 3) return [t('southYou'), t('west'), t('east')];
+    if (n === 4) return [t('southYou'), t('west'), t('north'), t('east')];
     return labels.slice(0, n);
   }
 
@@ -11049,6 +11180,7 @@ if (typeof module !== 'undefined' && module.exports) {
       const nm = document.createElement('span');
       nm.className = 'sb-name';
       nm.textContent = gameState.seatNames[s];
+      nm.title = gameState.seatNames[s];
       const val = document.createElement('span');
       const v = totals[s] || 0;
       val.className = 'sb-val ' + (v > 0 ? 'pos' : v < 0 ? 'neg' : '');
@@ -11259,6 +11391,8 @@ if (typeof module !== 'undefined' && module.exports) {
     if (curtainLocked) {
       tag.textContent = t('evalOff');
       tag.className = 'status-pill';
+      tag.setAttribute('aria-pressed', 'false');
+      tag.disabled = true;
       body.replaceChildren();
       const p = document.createElement('p');
       p.className = 'eval-empty';
@@ -11269,6 +11403,8 @@ if (typeof module !== 'undefined' && module.exports) {
     if (!allowed) {
       tag.textContent = t('evalLocked');
       tag.className = 'status-pill';
+      tag.setAttribute('aria-pressed', 'false');
+      tag.disabled = true;
       body.replaceChildren();
       const p = document.createElement('p');
       p.className = 'eval-empty';
@@ -11276,6 +11412,8 @@ if (typeof module !== 'undefined' && module.exports) {
       body.append(p);
       return;
     }
+    tag.disabled = false;
+    tag.setAttribute('aria-pressed', String(pressed));
     if (!prefs.evalOn) {
       tag.textContent = t('evalOff');
       tag.className = 'status-pill';
@@ -11872,7 +12010,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
   function buildResultShareReport() {
     if (!gameState || gameState.winner === null) return '';
-    const winnerName = gameState.seatNames[gameState.winner] || t('you');
+    const winnerName = gameState.seatNames[gameState.winner] || t('southYou');
     return t('shareBattleReport', {
       name: winnerName,
       rule: ruleSummaryLabel(),
@@ -12015,6 +12153,8 @@ if (typeof module !== 'undefined' && module.exports) {
     $('undoBtn').onclick = handleUndo;
     $('redoBtn').onclick = handleRedo;
     $('evalToggleBtn').onclick = toggleEval;
+    const evalTag = $('evalStatusTag');
+    if (evalTag) evalTag.onclick = toggleEval;
     $('newRoundBtn').onclick = () => {
       const midGame = gameState && gameState.phase === 'playing' && gameState.history.length > 0;
       if (!midGame) { startNewRound(); return; }
@@ -12022,6 +12162,12 @@ if (typeof module !== 'undefined' && module.exports) {
     };
     $('resultNextBtn').onclick = () => startNewRound();
     $('resultReplayBtn').onclick = () => {
+      reviewOverlayHidden = true;
+      renderResultOverlay();
+      renderHeader();
+    };
+    const rcBtn = $('resultCloseBtn');
+    if (rcBtn) rcBtn.onclick = () => {
       reviewOverlayHidden = true;
       renderResultOverlay();
       renderHeader();

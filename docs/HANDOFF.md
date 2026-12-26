@@ -75,6 +75,11 @@ node tools/publish-app.mjs ninety-nine --sync --queue
   - **修復 P2P 牌譜 `"??"` 損毀、悔棋抽牌索引與誠實化文案**：`ninetynine-core.js` 新增 `canExportRecord()` 並於 `exportRecord()` 攔截含未公開／封存暗牌狀態，避免輸出 `"??"` 導致還原炸裂；`app.js` 於 P2P 模式封鎖匯出並提示僅可貼上單機牌譜；`commitAction`/`applyUndoStep`/`handleRedo` 同步保存並回溯 `p2pActiveDrawSession.plan.stockCursor` 與 `p2pDrawLookup`；移除未使用的 `mp_card_key` 孤兒封包；`Create Room`/`Join`/`Spectate` 成功後自動關閉 `#modeDialog`；全面將 18 語系與 `README.md` 的「零信任」／「Clamp to 0」／「Handover Keys」改為誠實白話描述。
   - **殘局曝光、重試與戰報分享＋資訊減法＋快捷鍵**：`#modeDialog` 新增顯眼「10 道經典殘局」入口、`#puzzleBanner` 補齊「重試本題」與「下一題」、`#resultShareBtn` 預填勝出回合戰績文案；84 格 52 張記牌矩陣改為預設收合之 `<details>`、移除 `#helpDialog` 重複外觀設定並新增手牌角標開關；補齊桌面快捷鍵（`1–5`、`Enter`、`Z`、`H`、`Esc`）。
   - 驗收：`node tools/offline.mjs` 重建 `offline.html`，通過 `verify.mjs`（16/16）、`stability-lint.mjs`（0/0）、`test-properties.mjs`、`test-crypto-p2p.mjs`、`test-e2e-edge.mjs`（雙視窗／6P／雙分頁 P2P／ar-rtl／de／offline 全 0px 溢位 0 錯誤）、`stability-smoke.mjs`（5/5）與 `state-test.mjs`（1,000 局）。
+- **2026-12-27 版面與互動規範對齊（`POKER-GAME-SPEC.md` 5 項修訂）**：
+  - **桌機 `>= 960px` 左側 100% 滿屏大牌桌**：採 CSS Grid ＋ `.workspace { display: contents }` 將 `.topbar` 收進右側欄（`308px–344px`）最上方，左側 `.pane-table` 跨 `grid-row: 1 / 3` 滿屏展開，中央表盤、牌堆與手牌改以 `clamp(..., min(...vw, ...vh), ...)` 依可用寬高自適應放大（0px 溢出）。
+  - **座位方位一致性（18 語系 `southYou`）**：`locales.js` 18 語系補齊 `southYou`（如 `南家（你）` / `South (You)`），`solo` 模式於牌桌、計分板、對局紀錄與結算明細一致對齊西／北／東；`local`/`p2p` 統一顯示「玩家 N」避免客端誤標房主為「你」；計分板名稱加 `title` 提示。
+  - **指標隔離與按鈕真實互動**：裝飾層（`.eff-pip`、`.pcard-svg`、`.stock-back`、`.stock-count`、`.empty-card-slot`、偽元素）補上 `pointer-events: none`；評估狀態膠囊 `#evalStatusTag` 由 `<span>` 改為可點擊切換的 `<button>`（同步 `aria-pressed` 與 `disabled`）；結算彈窗 `#roundResult` 補齊右上角低調 `×` 關閉鈕（`#resultCloseBtn`，支援 RTL 與「查看結算」重開）。
+  - **驗證**：重建 `offline.html` 並更新 `tools/test-e2e-edge.mjs` 斷言桌機頂對齊與滿屏尺寸、手牌座標 hit-test、`南家（你）`、`#evalStatusTag` 切換與 `#resultCloseBtn` 關閉／重開。
 - 待實機：iPhone Safari PWA 安裝版、Android Chrome 雙機跨網 WebRTC 實連與 90 秒重連視窗。
 
 ## 已知限制與下一步

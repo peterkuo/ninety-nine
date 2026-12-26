@@ -292,6 +292,11 @@
     const offlineEl = $('offline');
     if (offlineEl) offlineEl.setAttribute('download', 'ninety-nine.html');
 
+    const rcBtn = $('resultCloseBtn');
+    if (rcBtn) rcBtn.setAttribute('aria-label', t('close'));
+    const evalTag = $('evalStatusTag');
+    if (evalTag) evalTag.setAttribute('title', t('evalBtn'));
+
     renderAll();
   }
 
@@ -312,13 +317,13 @@
   }
 
   function defaultSeatNames(n) {
-    if (playMode === 'local') {
+    if (playMode === 'local' || playMode === 'p2p') {
       return Array.from({ length: n }, (_, i) => t('seatLabel', { n: i + 1 }));
     }
-    const labels = [t('you'), t('west'), t('north'), t('east'), t('seatLabel', { n: 5 }), t('seatLabel', { n: 6 })];
-    if (n === 2) return [t('you'), t('north')];
-    if (n === 3) return [t('you'), t('west'), t('east')];
-    if (n === 4) return [t('you'), t('west'), t('north'), t('east')];
+    const labels = [t('southYou'), t('west'), t('north'), t('east'), t('seatLabel', { n: 5 }), t('seatLabel', { n: 6 })];
+    if (n === 2) return [t('southYou'), t('north')];
+    if (n === 3) return [t('southYou'), t('west'), t('east')];
+    if (n === 4) return [t('southYou'), t('west'), t('north'), t('east')];
     return labels.slice(0, n);
   }
 
@@ -1224,6 +1229,7 @@
       const nm = document.createElement('span');
       nm.className = 'sb-name';
       nm.textContent = gameState.seatNames[s];
+      nm.title = gameState.seatNames[s];
       const val = document.createElement('span');
       const v = totals[s] || 0;
       val.className = 'sb-val ' + (v > 0 ? 'pos' : v < 0 ? 'neg' : '');
@@ -1434,6 +1440,8 @@
     if (curtainLocked) {
       tag.textContent = t('evalOff');
       tag.className = 'status-pill';
+      tag.setAttribute('aria-pressed', 'false');
+      tag.disabled = true;
       body.replaceChildren();
       const p = document.createElement('p');
       p.className = 'eval-empty';
@@ -1444,6 +1452,8 @@
     if (!allowed) {
       tag.textContent = t('evalLocked');
       tag.className = 'status-pill';
+      tag.setAttribute('aria-pressed', 'false');
+      tag.disabled = true;
       body.replaceChildren();
       const p = document.createElement('p');
       p.className = 'eval-empty';
@@ -1451,6 +1461,8 @@
       body.append(p);
       return;
     }
+    tag.disabled = false;
+    tag.setAttribute('aria-pressed', String(pressed));
     if (!prefs.evalOn) {
       tag.textContent = t('evalOff');
       tag.className = 'status-pill';
@@ -2047,7 +2059,7 @@
 
   function buildResultShareReport() {
     if (!gameState || gameState.winner === null) return '';
-    const winnerName = gameState.seatNames[gameState.winner] || t('you');
+    const winnerName = gameState.seatNames[gameState.winner] || t('southYou');
     return t('shareBattleReport', {
       name: winnerName,
       rule: ruleSummaryLabel(),
@@ -2190,6 +2202,8 @@
     $('undoBtn').onclick = handleUndo;
     $('redoBtn').onclick = handleRedo;
     $('evalToggleBtn').onclick = toggleEval;
+    const evalTag = $('evalStatusTag');
+    if (evalTag) evalTag.onclick = toggleEval;
     $('newRoundBtn').onclick = () => {
       const midGame = gameState && gameState.phase === 'playing' && gameState.history.length > 0;
       if (!midGame) { startNewRound(); return; }
@@ -2197,6 +2211,12 @@
     };
     $('resultNextBtn').onclick = () => startNewRound();
     $('resultReplayBtn').onclick = () => {
+      reviewOverlayHidden = true;
+      renderResultOverlay();
+      renderHeader();
+    };
+    const rcBtn = $('resultCloseBtn');
+    if (rcBtn) rcBtn.onclick = () => {
       reviewOverlayHidden = true;
       renderResultOverlay();
       renderHeader();

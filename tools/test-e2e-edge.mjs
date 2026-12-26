@@ -6,7 +6,11 @@ import { extname, resolve, join } from 'node:path';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { createRequire } from 'node:module';
 import { isAllowedPreviewFile } from './preview.mjs';
+
+const require = createRequire(import.meta.url);
+const Core = require('../ninetynine-core.js');
 
 const EDGE_PATHS = [
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
@@ -122,24 +126,48 @@ try {
   await desk.client.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
   await wait(700);
 
-  const dInfo = await desk.client.eval(`({
-    lang: document.documentElement.lang,
-    version: document.getElementById('version')?.textContent,
-    overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
-    hasSide: getComputedStyle(document.querySelector('.pane-side')).display !== 'none',
-    mobileTabsHidden: getComputedStyle(document.querySelector('.mobile-tabs')).display === 'none',
-    handSvg: document.querySelectorAll('#playerHand svg.pcard-svg').length,
-    oppCount: document.querySelectorAll('#oppSeats .seat-chip').length,
-    dialVal: document.getElementById('totalValue')?.textContent,
-    undoText: document.getElementById('undoBtn')?.textContent,
-    fwdText: document.getElementById('redoBtn')?.textContent,
-    moreAppsHref: document.getElementById('moreAppsLink')?.href,
-    feedbackHref: document.getElementById('feedbackLink')?.href,
-    cells: document.querySelectorAll('#deckMatrix .dm-cell').length
-  })`);
+  const dInfo = await desk.client.eval(`(() => {
+    const tr = document.querySelector('.pane-table').getBoundingClientRect();
+    const hb = document.querySelector('.topbar').getBoundingClientRect();
+    const sr = document.querySelector('.pane-side').getBoundingClientRect();
+    const firstCard = document.querySelector('#playerHand .card-btn');
+    const cr = firstCard?.getBoundingClientRect();
+    const hitMid = cr ? document.elementFromPoint(cr.left + cr.width / 2, cr.top + cr.height * 0.5) : null;
+    const hitLow = cr ? document.elementFromPoint(cr.left + cr.width / 2, cr.top + cr.height * 0.8) : null;
+    const handEl = document.getElementById('playerHand');
+    return {
+      lang: document.documentElement.lang,
+      version: document.getElementById('version')?.textContent,
+      overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+      handOverflow: handEl.scrollWidth > handEl.clientWidth + 1,
+      hasSide: getComputedStyle(document.querySelector('.pane-side')).display !== 'none',
+      mobileTabsHidden: getComputedStyle(document.querySelector('.mobile-tabs')).display === 'none',
+      handSvg: document.querySelectorAll('#playerHand svg.pcard-svg').length,
+      oppCount: document.querySelectorAll('#oppSeats .seat-chip').length,
+      dialVal: document.getElementById('totalValue')?.textContent,
+      undoText: document.getElementById('undoBtn')?.textContent,
+      fwdText: document.getElementById('redoBtn')?.textContent,
+      moreAppsHref: document.getElementById('moreAppsLink')?.href,
+      feedbackHref: document.getElementById('feedbackLink')?.href,
+      cells: document.querySelectorAll('#deckMatrix .dm-cell').length,
+      tableTop: Math.round(tr.top),
+      tableWidth: Math.round(tr.width),
+      tableHeight: Math.round(tr.height),
+      topbarLeft: Math.round(hb.left),
+      tableRight: Math.round(tr.right),
+      sideLeft: Math.round(sr.left),
+      cardW: cr ? Math.round(cr.width) : 0,
+      hitMidOk: hitMid === firstCard,
+      hitLowOk: hitLow === firstCard,
+      selfText: document.getElementById('seatSelf')?.textContent || '',
+      scoreText: document.getElementById('scoreboardGrid')?.textContent || '',
+      evalTagName: document.getElementById('evalStatusTag')?.tagName || ''
+    };
+  })()`);
   assert.equal(dInfo.lang, 'zh-TW');
   assert.match(dInfo.version, /^v\d{3,} by TaiOne$/);
   assert.equal(dInfo.overflow, false, 'Desktop horizontal overflow!');
+  assert.equal(dInfo.handOverflow, false, 'Desktop hand strip overflow!');
   assert.equal(dInfo.hasSide, true);
   assert.equal(dInfo.mobileTabsHidden, true);
   assert.equal(dInfo.handSvg, 5, 'Default Taiwan Ninety-Nine deals 5 cards');
@@ -151,19 +179,44 @@ try {
   assert.doesNotMatch(dInfo.fwdText, /重做/);
   assert.equal(dInfo.moreAppsHref, 'https://peterkuo.github.io/webApps/');
   assert.match(dInfo.feedbackHref, /^https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?app=ninety-nine&v=v\d{3,}&lang=zh-TW$/);
+  assert.ok(dInfo.tableTop <= 24, `Desktop left table must align near viewport top, got top=${dInfo.tableTop}px`);
+  assert.ok(dInfo.topbarLeft >= dInfo.tableRight - 2, `Topbar must sit inside right sidebar, topbar.left=${dInfo.topbarLeft}, table.right=${dInfo.tableRight}`);
+  assert.ok(dInfo.tableWidth >= 820 && dInfo.tableHeight >= 760, `Desktop table should be full-height & wide, got ${dInfo.tableWidth}x${dInfo.tableHeight}`);
+  assert.ok(dInfo.cardW >= 100, `Desktop card width should scale up nicely, got ${dInfo.cardW}px`);
+  assert.equal(dInfo.hitMidOk, true, 'Hand card center must pass elementFromPoint hit-test');
+  assert.equal(dInfo.hitLowOk, true, 'Hand card lower half must pass elementFromPoint hit-test');
+  assert.match(dInfo.selfText, /南家（你）/, 'Self seat must show compass label 南家（你）');
+  assert.match(dInfo.scoreText, /南家（你）/, 'Scoreboard must show compass label 南家（你）');
+  assert.equal(dInfo.evalTagName, 'BUTTON', 'evalStatusTag must be a real <button>, not a fake <span>');
 
   // ---- Button Liveness Audit (Desktop) ----
-  // Eval toggle auto-switches to Eval tab!
+  // Eval toggle auto-switches to Eval tab, and #evalStatusTag pill genuinely toggles eval!
   await desk.client.eval(`document.getElementById('evalToggleBtn').click()`);
   await wait(220);
   const evalCheck = await desk.client.eval(`({
     sideTab: document.getElementById('paneSide').dataset.sideTab,
     pressed: document.getElementById('evalToggleBtn').getAttribute('aria-pressed'),
+    tagPressed: document.getElementById('evalStatusTag').getAttribute('aria-pressed'),
+    tagTextOn: document.getElementById('evalStatusTag').textContent,
     bodyLen: document.getElementById('evalBody').textContent.length
   })`);
   assert.equal(evalCheck.sideTab, 'eval', '◎ Eval must auto-switch desktop right pane to eval tab');
   assert.equal(evalCheck.pressed, 'true');
+  assert.equal(evalCheck.tagPressed, 'true');
   assert.ok(evalCheck.bodyLen > 15);
+  await desk.client.eval(`document.getElementById('evalStatusTag').click()`);
+  await wait(160);
+  const evalOffCheck = await desk.client.eval(`({
+    pressed: document.getElementById('evalToggleBtn').getAttribute('aria-pressed'),
+    tagPressed: document.getElementById('evalStatusTag').getAttribute('aria-pressed'),
+    tagTextOff: document.getElementById('evalStatusTag').textContent
+  })`);
+  assert.equal(evalOffCheck.pressed, 'false', 'Clicking #evalStatusTag must turn eval off');
+  assert.equal(evalOffCheck.tagPressed, 'false');
+  assert.notEqual(evalOffCheck.tagTextOff, evalCheck.tagTextOn, 'evalStatusTag text must update on toggle');
+  await desk.client.eval(`document.getElementById('evalStatusTag').click()`);
+  await wait(160);
+  assert.equal(await desk.client.eval(`document.getElementById('evalToggleBtn').getAttribute('aria-pressed')`), 'true', 'Clicking #evalStatusTag again must turn eval back on');
 
   // Share dialog QR <svg> check
   await desk.client.eval(`document.getElementById('shareBtn').click()`);
@@ -232,6 +285,49 @@ try {
   assert.equal(await desk.client.eval(`document.querySelectorAll('#oppSeats .seat-chip').length`), 5);
   assert.equal(await desk.client.eval(`document.documentElement.scrollWidth > window.innerWidth + 1`), false);
 
+  // Import a legitimate 2P game record paused 1 move before final bust -> finish round -> verify 南家（你） & × close button!
+  let endSt = null;
+  for (let seed = 1; seed < 50 && !endSt; seed++) {
+    let st = Core.createGameState({ seed, rules: { playerCount: 2, handSize: 5, lives: 1, variant: 'taiwan' } });
+    const trail = [];
+    for (let i = 0; i < 300 && st.phase === 'playing'; i++) {
+      trail.push(st);
+      const acts = Core.getLegalActions(st, st.turn);
+      const a = acts.length ? acts[0] : { type: 'bust' };
+      st = Core.applyAction(st, st.turn, a).state;
+    }
+    if (st.phase === 'ended' && trail.length > 0) {
+      const prev = trail[trail.length - 1];
+      if (prev.turn === 0 && Core.getLegalActions(prev, 0).length === 0) {
+        endSt = prev;
+      }
+    }
+  }
+  assert.ok(endSt, 'Should generate a legitimate 1-move-to-bust 2P record');
+  const recObj = JSON.parse(Core.exportRecord(endSt).split('\n')[1]);
+  recObj.seatNames = ['南家（你）', '北家'];
+  const bustReadyRec = 'NINETYNINE-RECORD v1\n' + JSON.stringify(recObj);
+  await desk.client.eval(`(() => {
+    document.getElementById('ioBtn').click();
+    document.getElementById('ioTextarea').value = ${JSON.stringify(bustReadyRec)};
+    document.getElementById('ioImportBtn').click();
+  })()`);
+  await wait(220);
+  await desk.client.eval(`document.getElementById('primaryActionBtn').click()`);
+  await wait(260);
+  assert.equal(await desk.client.eval(`document.getElementById('roundResult').hidden`), false, 'Result overlay should appear after final bust');
+  const resText = await desk.client.eval(`document.getElementById('resultScores').textContent`);
+  assert.match(resText, /南家（你）/, 'Result overlay must show compass label 南家（你）');
+  await desk.client.eval(`document.getElementById('resultCloseBtn').click()`);
+  await wait(120);
+  assert.equal(await desk.client.eval(`document.getElementById('roundResult').hidden`), true, 'Result overlay × button must dismiss overlay');
+  assert.equal(await desk.client.eval(`document.getElementById('showResultChip').hidden`), false, 'Show result chip must appear after dismissing overlay');
+  await desk.client.eval(`document.getElementById('showResultChip').click()`);
+  await wait(120);
+  assert.equal(await desk.client.eval(`document.getElementById('roundResult').hidden`), false, 'Show result chip must reopen overlay');
+  await desk.client.eval(`document.getElementById('resultCloseBtn').click()`);
+  await wait(100);
+
   // Switch back to default 4P for clean checks
   await desk.client.eval(`window.NinetyNineApp.setModeConfig({ rules: { playerCount: 4, handSize: 5, lives: 1, variant: 'taiwan' } })`);
 
@@ -299,7 +395,7 @@ try {
   assert.equal(await off.client.eval(`document.querySelectorAll('#playerHand svg.pcard-svg').length`), 5);
 
   assert.equal(errors.length, 0, 'Browser errors:\n' + errors.join('\n'));
-  console.log(`PASS e2e-edge: desktop(1280x800)=0px, mobile(390x844)=${mOv0}px, 6P=0px, 4-tabs-keep-sel=OK, eval-auto-tab=OK, p6/p4-choices=OK, qr-svg=${qrCheck.w}x${qrCheck.h}, undo/fwd/io=OK, p2p-dual-tab=OK, ar-rtl/de=0px, offline-file=OK, errors=0`);
+  console.log(`PASS e2e-edge: desktop(1280x800)=0px(table=${dInfo.tableWidth}x${dInfo.tableHeight}@top${dInfo.tableTop},cardW=${dInfo.cardW}), seat=南家（你）, hit-test=OK, eval-pill-toggle=OK, result-x=OK, mobile(390x844)=${mOv0}px, 6P=0px, 4-tabs-keep-sel=OK, p6/p4-choices=OK, qr-svg=${qrCheck.w}x${qrCheck.h}, undo/fwd/io=OK, p2p-dual-tab=OK, ar-rtl/de=0px, offline-file=OK, errors=0`);
   desk.client.close(); mob.client.close(); host.client.close(); guest.client.close(); rtl.client.close(); de.client.close(); off.client.close();
 } catch (err) {
   console.error('FAIL e2e-edge:', err);

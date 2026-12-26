@@ -326,8 +326,16 @@
       for (const [, entry] of this.conns) {
         if (!entry.open) continue;
         if (filterRole && entry.role !== filterRole) continue;
-        if (entry.role === 'spectator' && root.MentalPoker) {
-          const safe = root.MentalPoker.sanitizeForSpectator(msg);
+        if (entry.role === 'spectator') {
+          let safe = msg;
+          if (root.MentalPoker && typeof root.MentalPoker.sanitizeForSpectator === 'function') {
+            safe = root.MentalPoker.sanitizeForSpectator(msg);
+          } else if (msg && typeof msg === 'object') {
+            if ((msg.type === 'mp_card_key' && msg.scope !== 'public') ||
+                msg.type === 'mp_hand_private' || msg.type === 'mp_key_handover') {
+              safe = null;
+            }
+          }
           if (!safe) continue;
           entry.send(safe);
         } else {
@@ -343,7 +351,10 @@
 
     close() {
       this.closed = true;
-      if (this.heartbeatTimer) clearInterval(this.heartbeatTimer);
+      if (this.heartbeatTimer) {
+        clearInterval(this.heartbeatTimer);
+        this.heartbeatTimer = null;
+      }
       for (const entry of this.conns.values()) {
         try { entry.close(); } catch { /* ignore */ }
       }

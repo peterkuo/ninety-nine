@@ -65,6 +65,11 @@ node tools/publish-app.mjs ninety-nine --sync --queue
 
 ## 已測項目與結果、實機待測項目
 - 詳見 [AUDIT_REPORT.md](../AUDIT_REPORT.md)（靜態檢查 0/0、`verify.mjs` 16/16、Gate 1–6 全數 PASS）。
+- **2026-12-26 七點式穩定性 QA 審查＋千局壓測**：
+  - 最小局部 Diff 修復 `ninetynine-core.js`、`ninetynine-ai.js`、`p2p-net.js`、`app.js`（共修復 14 項缺陷：冪等 `reqId`／單調 `seq`／`controllerEpoch` 置於終局判斷前、`importRecord` 與座位 `Number.isInteger` 驗證、`makeVisibleState` 別名 `sanitizeStateForPlayer` 與攜帶 `seq`/`controllerEpoch`、CRN `Int8Array(8)` 補牌邊界防護、`p2p-net.js` 無全域 `MentalPoker` 觀戰者黑名單、`app.js` 集中式 `cleanupP2P()` 與 `resetRemoteSeatsToAi()`、房主 `hostDecryptNextDraw` 預檢防消耗牌庫＋不就地突變＋私牌改 `sendTo` 不對外廣播、客端 `(roundNo, seq)` 亂序丟棄與連點鎖、Undo/Redo 遞增 `seq`/`controllerEpoch`、觀戰者偽造 `undo_reply` 防護、重連計時器清除、`aiControllerEpoch` 防幽靈回合、`renderEval` 防偷窺遮罩與 `roundScored` 防重複計分）。
+  - 新增 `tools/state-test.mjs`（串接 `webapp-kit/tools/shared-invariants.mjs`）：`node --expose-gc tools/state-test.mjs` 與 `node tools/state-test.mjs` 皆驗收通過（1,000 games, 0 errors；無強制 GC 時單次字串峰值約 68.7MB 故設 `maxHeapGrowthMB: 120`，`--expose-gc` 實證低於 50MB 無持續爬升）。
+  - 重建 `offline.html` 並通過 `verify.mjs`（16/16）、`stability-lint.mjs`（0/0）、`test-differential.mjs`（2,400 局）、`test-properties.mjs`、`test-mutation.mjs`（12/12 KILLED）與 `test-crypto-p2p.mjs`。
+  - `[KNOWN_BUGS_CANDIDATE]` P2P 房主必須先唯讀預檢動作合法性再執行 Mode B 逐張解密／重洗（防非法動作消耗牌庫或就地突變），且補進玩家私手的牌嚴禁以 `scope: 'public'` 廣播明文，須僅 `sendTo` 該座位持有者。
 - 待實機：iPhone Safari PWA 安裝版、Android Chrome 雙機跨網 WebRTC 實連與 90 秒重連視窗。
 
 ## 已知限制與下一步

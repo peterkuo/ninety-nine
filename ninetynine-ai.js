@@ -407,7 +407,9 @@
     let dir = vis.direction;
     let turn = predictNextSeat(rootSeat, act.op, act.target, dir, vis.alive, vis.rules);
     if (act.op === 'reverse') dir = -dir;
-    if (drawIdx < worldDrawLen) hands[rootSeat][hLens[rootSeat]++] = worldDraw[drawIdx++];
+    if (drawIdx < worldDrawLen && hLens[rootSeat] < hands[rootSeat].length) {
+      hands[rootSeat][hLens[rootSeat]++] = worldDraw[drawIdx++];
+    }
     if (act.op === 'swap' && act.target >= 0) {
       const tmpH = hands[rootSeat], tmpL = hLens[rootSeat];
       hands[rootSeat] = hands[act.target]; hLens[rootSeat] = hLens[act.target];
@@ -436,7 +438,9 @@
       total = pick[3];
       // Remove played card
       hands[turn][cIdx] = hands[turn][--hLens[turn]];
-      if (drawIdx < worldDrawLen) hands[turn][hLens[turn]++] = worldDraw[drawIdx++];
+      if (drawIdx < worldDrawLen && hLens[turn] < hands[turn].length) {
+        hands[turn][hLens[turn]++] = worldDraw[drawIdx++];
+      }
       if (op === 8 && tgt >= 0) {
         const tmpH = hands[turn], tmpL = hLens[turn];
         hands[turn] = hands[tgt]; hLens[turn] = hLens[tgt];

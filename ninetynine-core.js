@@ -397,8 +397,42 @@
       cryptoProofVerified: st.cryptoProofVerified,
       puzzleId: st.puzzleId || null,
       initialSnap: st.initialSnap || null,
-      initialMatchScores: st.initialMatchScores ? st.initialMatchScores.slice() : null
+      initialMatchScores: st.initialMatchScores ? st.initialMatchScores.slice() : null,
+      seq: Number.isInteger(st.seq) ? st.seq : 0,
+      controllerEpoch: Number.isInteger(st.controllerEpoch) ? st.controllerEpoch : 0,
+      seenReqIds: Array.isArray(st.seenReqIds) ? st.seenReqIds.slice() : []
     };
+  }
+
+  function checkActionGuards(state, action) {
+    if (!state || !action || typeof action !== 'object') return null;
+    if (action.reqId !== undefined && action.reqId !== null && action.reqId !== '') {
+      if (Array.isArray(state.seenReqIds) && state.seenReqIds.includes(action.reqId)) {
+        return { ok: true, state, duplicate: true };
+      }
+    }
+    if (typeof action.controllerEpoch === 'number' && Number.isFinite(action.controllerEpoch)) {
+      if (action.controllerEpoch !== (state.controllerEpoch || 0)) {
+        return { ok: true, state, staleEpoch: true };
+      }
+    }
+    if (typeof action.seq === 'number' && Number.isFinite(action.seq)) {
+      if (action.seq < (state.seq || 0)) {
+        return { ok: true, state, stale: true };
+      }
+    }
+    return null;
+  }
+
+  function recordActionMeta(next, prevState, action) {
+    next.seq = (Number.isInteger(prevState.seq) ? prevState.seq : 0) + 1;
+    next.controllerEpoch = Number.isInteger(prevState.controllerEpoch) ? prevState.controllerEpoch : 0;
+    const seen = Array.isArray(prevState.seenReqIds) ? prevState.seenReqIds.slice() : [];
+    if (action && action.reqId !== undefined && action.reqId !== null && action.reqId !== '') {
+      seen.push(action.reqId);
+      if (seen.length > 64) seen.splice(0, seen.length - 64);
+    }
+    next.seenReqIds = seen;
   }
 
   function createGameState(opts) {
@@ -459,7 +493,10 @@
       cryptoProofVerified: o.cryptoProofVerified ?? null,
       puzzleId: o.puzzleId || null,
       initialSnap: null,
-      initialMatchScores
+      initialMatchScores,
+      seq: Number.isInteger(o.seq) && o.seq >= 0 ? o.seq : 0,
+      controllerEpoch: Number.isInteger(o.controllerEpoch) && o.controllerEpoch >= 0 ? o.controllerEpoch : 0,
+      seenReqIds: Array.isArray(o.seenReqIds) ? o.seenReqIds.slice(-64) : []
     };
 
     if (!o.skipInitialSnap) {
@@ -501,8 +538,11 @@
     return true;
   }
 
-  function applyBust(state, seat) {
+  function applyBust(state, seat, action) {
+    const guard = checkActionGuards(state, action);
+    if (guard) return guard;
     if (!state || state.phase !== 'playing') return { ok: false, error: 'not_playing' };
+    if (!Number.isInteger(seat) || seat < 0 || seat >= state.rules.playerCount) return { ok: false, error: 'invalid_seat' };
     if (seat !== state.turn) return { ok: false, error: 'not_your_turn' };
     if (!state.alive[seat]) return { ok: false, error: 'not_alive' };
     if (getLegalActions(state, seat).length > 0) return { ok: false, error: 'has_legal_move' };
@@ -544,24 +584,30 @@
     } else {
       next.turn = nextAliveSeat(seat, next.direction, next.alive);
     }
+    recordActionMeta(next, state, action);
     return { ok: true, state: next };
   }
 
   function applyAction(state, seat, action, opts) {
+    const guard = checkActionGuards(state, action);
+    if (guard) return guard;
     if (!state || state.phase !== 'playing') return { ok: false, error: 'not_playing' };
+    if (!Number.isInteger(seat) || seat < 0 || seat >= state.rules.playerCount) return { ok: false, error: 'invalid_seat' };
     if (seat !== state.turn) return { ok: false, error: 'not_your_turn' };
     if (!state.alive[seat]) return { ok: false, error: 'not_alive' };
     if (!action) return { ok: false, error: 'missing_action' };
     if (action.type === 'bust' || action.op === 'bust') {
-      return applyBust(state, seat);
+      return applyBust(state, seat, action);
     }
 
     const hand = state.hands[seat];
     const cardIdx = hand.indexOf(action.card);
     if (cardIdx === -1) return { ok: false, error: 'card_not_in_hand' };
 
+    const reqTarget = action.target === undefined ? null : action.target;
+    if (reqTarget !== null && !Number.isInteger(reqTarget)) return { ok: false, error: 'illegal_option' };
     const legalOpts = getCardOptions(action.card, state.total, seat, state.alive, state.rules);
-    const chosen = legalOpts.find(o => o.op === action.op && (o.target === (action.target ?? null)));
+    const chosen = legalOpts.find(o => o.op === action.op && o.target === reqTarget);
     if (!chosen) return { ok: false, error: 'illegal_option' };
 
     const o = opts || {};
@@ -624,6 +670,7 @@
       reshuffled
     });
     next.turn = nextTurn;
+    recordActionMeta(next, state, action);
     return { ok: true, state: next };
   }
 
@@ -677,7 +724,9 @@
       seatNames: state.seatNames.slice(),
       assistPolicy: state.assistPolicy,
       cryptoProofVerified: state.cryptoProofVerified,
-      puzzleId: state.puzzleId || null
+      puzzleId: state.puzzleId || null,
+      seq: Number.isInteger(state.seq) ? state.seq : 0,
+      controllerEpoch: Number.isInteger(state.controllerEpoch) ? state.controllerEpoch : 0
     };
   }
 
@@ -752,11 +801,20 @@
       return id;
     });
 
+    const rawTotal = data.total === undefined ? 0 : data.total;
+    if (typeof rawTotal !== 'number' || !Number.isInteger(rawTotal) || rawTotal < 0 || rawTotal > MAX_TOTAL) {
+      throw new Error('Invalid total in record');
+    }
+    const rawTurn = data.turn === undefined ? 0 : data.turn;
+    if (typeof rawTurn !== 'number' || !Number.isInteger(rawTurn) || rawTurn < 0 || rawTurn >= rules.playerCount) {
+      throw new Error('Invalid turn in record');
+    }
+
     let st = createGameState({
       rules,
-      total: Number(data.total) || 0,
+      total: rawTotal,
       direction: data.direction === -1 ? -1 : 1,
-      turn: Number(data.turn) || 0,
+      turn: rawTurn,
       lives: Array.isArray(data.lives) ? data.lives.map(Number) : undefined,
       alive: Array.isArray(data.alive) ? data.alive.map(Boolean) : undefined,
       eliminationOrder: Array.isArray(data.eliminationOrder) ? data.eliminationOrder.map(Number) : [],
@@ -1063,6 +1121,7 @@
     applyBust,
     applyAction,
     makeVisibleState,
+    sanitizeStateForPlayer: makeVisibleState,
     exportRecord,
     importRecord,
     createPuzzleState

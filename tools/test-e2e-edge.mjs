@@ -83,7 +83,7 @@ const { server, url } = await startStaticServer(rootDir);
 const userData = mkdtempSync(join(tmpdir(), 'n99-edge-'));
 const debugPort = 9222 + Math.floor(Math.random() * 500);
 const proc = spawn(BROWSER, [
-  '--headless=new', '--disable-gpu', '--no-sandbox',
+  '--headless=new', '--disable-gpu', '--no-sandbox', '--disable-extensions',
   `--remote-debugging-port=${debugPort}`,
   `--user-data-dir=${userData}`,
   'about:blank'
@@ -103,6 +103,7 @@ async function openTab(targetUrl) {
   const info = await res.json();
   const c = new CDPClient(info.webSocketDebuggerUrl);
   await c.ready;
+  await c.send('Browser.setDownloadBehavior', { behavior: 'deny' }).catch(() => {});
   await c.send('Runtime.enable');
   await c.send('Page.enable');
   openClients.push(c);
@@ -188,6 +189,30 @@ try {
   assert.match(dInfo.selfText, /南家（你）/, 'Self seat must show compass label 南家（你）');
   assert.match(dInfo.scoreText, /南家（你）/, 'Scoreboard must show compass label 南家（你）');
   assert.equal(dInfo.evalTagName, 'BUTTON', 'evalStatusTag must be a real <button>, not a fake <span>');
+  const r163AndResizer = await desk.client.eval(`(() => {
+    const langInHeader = !!document.querySelector('header #language');
+    const langInHelp = !!document.querySelector('#helpDialog #language');
+    const firstDlgId = document.querySelector('dialog')?.id;
+    const resizer = document.getElementById('paneResizer');
+    document.querySelector('#helpShellSwatches .shell-swatch[data-swatch="pineDark"]').click();
+    const darkTone = document.documentElement.dataset.themeTone;
+    const darkCellBg = getComputedStyle(document.querySelector('#deckMatrix .dm-cell')).backgroundColor;
+    document.querySelector('#helpShellSwatches .shell-swatch[data-swatch="warm"]').click();
+    resizer.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', shiftKey: true, bubbles: true }));
+    resizer.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', shiftKey: true, bubbles: true }));
+    const widenedVal = Number(resizer.getAttribute('aria-valuenow'));
+    resizer.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    const resetVal = Number(resizer.getAttribute('aria-valuenow'));
+    return { langInHeader, langInHelp, firstDlgId, darkTone, darkCellBg, widenedVal, resetVal, containerType: getComputedStyle(document.getElementById('paneSide')).containerType };
+  })()`);
+  assert.equal(r163AndResizer.langInHeader, false);
+  assert.equal(r163AndResizer.langInHelp, true);
+  assert.equal(r163AndResizer.firstDlgId, 'helpDialog');
+  assert.equal(r163AndResizer.darkTone, 'dark');
+  assert.notEqual(r163AndResizer.darkCellBg, 'rgb(255, 255, 255)');
+  assert.ok(r163AndResizer.widenedVal >= 400);
+  assert.equal(r163AndResizer.resetVal, 344);
+  assert.equal(r163AndResizer.containerType, 'inline-size');
 
   // ---- Button Liveness Audit (Desktop) ----
   // Eval toggle auto-switches to Eval tab, and #evalStatusTag pill genuinely toggles eval!
@@ -273,6 +298,7 @@ try {
   await wait(150);
   await desk.client.eval(`document.querySelector('#modeSegRow .seg-btn[data-mode="p2p"]').click()`);
   await wait(100);
+  assert.match(await desk.client.eval(`document.querySelector('#p2pLobbyBox .p2p-lobby-title')?.textContent || ''`), /連線大廳/);
   await desk.client.eval(`document.getElementById('joinRoomInput').value = ''; document.getElementById('joinRoomBtn').click()`);
   await wait(120);
   const emptyRoomToast = await desk.client.eval(`document.getElementById('appToast').textContent`);

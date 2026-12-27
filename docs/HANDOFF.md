@@ -82,6 +82,12 @@ node tools/publish-app.mjs ninety-nine --sync --queue
   - **驗證**：重建 `offline.html` 並更新 `tools/test-e2e-edge.mjs` 斷言桌機頂對齊與滿屏尺寸、手牌座標 hit-test、`南家（你）`、`#evalStatusTag` 切換與 `#resultCloseBtn` 關閉／重開。
 - 待實機：iPhone Safari PWA 安裝版、Android Chrome 雙機跨網 WebRTC 實連與 90 秒重連視窗。
 
+## Wave 2 撲克家族對齊紀錄（`v004`，2026-12-27）
+- **P2P 連線大廳標題**：`#p2pLobbyBox` 補上「連線大廳」標題（18 語系），單機首屏維持純淨，保留既有 Mental Poker SRA 加密洗牌與驗牌流程。
+- **`R163` 綠絨桌校準護眼主題**：於「？」外觀偏好新增 6 組校準色票＋自訂調色盤（對比度 ≥ 7:1），深色模式下右側 52 張關鍵記牌矩陣／已出牌 token／計分板／評估／彈窗全面 token 化（紅心／方塊提亮、黑桃／梅花跟隨 `--ink`），偏好持久化至 `ninety-nine:state:v1`。
+- **桌機側欄調寬＋容器響應縮放**：新增 `#paneResizer`（`300px`～`min(640px, 50vw)`、雙擊還原 `344px`、鍵盤微調、記憶寬度）；`.pane-side` 啟用 `container-type: inline-size`＋`@container side` 縮放。
+- **R095 / R100 / R168 / R105 / R154 / R115**：`t(key)` 改安全 fallback；`#language` 移入「？」頂端；`#helpDialog` 調整為第一個 `<dialog>`（`stability-lint` 0/0）；`[hidden] !important` 限縮 `@media screen`；`#appToast` 預設隱藏並錨定頂部安全區；`.room-input` 補 `flex-shrink: 0`；`test-e2e-edge.mjs` 補 `--disable-extensions`、CDP `setDownloadBehavior: deny` 與 R100/R163/R168/側欄/連線大廳斷言。
+
 ## 已知限制與下一步
 - 次要 15 語系目前核心介面／按鈕／更新／署名皆已翻譯，部分較長規則說明段落與題庫標題先以英文備援，待轉正前補齊在地化長文。
 - 冷卻期結束後依上方「一鍵補發布指令」完成建倉、啟用 Pages 與 `webApps` 同步，並執行 `node tools/smoke.mjs --url https://peterkuo.github.io/ninety-nine/` 驗收正式站。

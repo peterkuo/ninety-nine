@@ -33,6 +33,9 @@
     schemaVersion: SCHEMA_VERSION,
     lang: null,
     felt: 'pine',
+    shellTheme: 'warm',
+    shellCustomColor: '#e6dfd3',
+    sideWidth: null,
     fourColor: false,
     showBadges: true,
     sortMode: 'rank',
@@ -185,7 +188,7 @@
 
   function t(key, vars) {
     const dict = messages[currentLang] || messages.en;
-    let str = dict[key] || messages.en[key] || key;
+    let str = dict[key] || messages.en[key] || '';
     if (vars) {
       for (const [k, v] of Object.entries(vars)) str = str.replaceAll('{' + k + '}', String(v));
     }
@@ -296,6 +299,19 @@
     if (rcBtn) rcBtn.setAttribute('aria-label', t('close'));
     const evalTag = $('evalStatusTag');
     if (evalTag) evalTag.setAttribute('title', t('evalBtn'));
+    const swatchKeys = { warm: 'shellWarm', parchment: 'shellParchment', moss: 'shellMoss', stone: 'shellStone', pineDark: 'shellPineDark', walnut: 'shellWalnut' };
+    document.querySelectorAll('#helpShellSwatches .shell-swatch').forEach(btn => {
+      const lbl = t(swatchKeys[btn.dataset.swatch] || 'shellWarm');
+      if (lbl) { btn.setAttribute('aria-label', lbl); btn.title = lbl; }
+    });
+    const shellGrp = $('helpShellSwatches');
+    if (shellGrp) shellGrp.setAttribute('aria-label', t('shellTheme'));
+    const customInp = $('helpShellColor');
+    if (customInp) customInp.setAttribute('aria-label', t('shellCustom'));
+    const customWrap = customInp && customInp.closest('.shell-swatch-custom');
+    if (customWrap) customWrap.title = t('shellCustom');
+    const resizer = $('paneResizer');
+    if (resizer) resizer.setAttribute('aria-label', t('resizeSidebar'));
 
     renderAll();
   }
@@ -327,6 +343,66 @@
     return labels.slice(0, n);
   }
 
+  const SHELL_PRESETS = {
+    warm: { tone: 'light', bg: '#f4f1e8' },
+    parchment: { tone: 'light', bg: '#ded8ca' },
+    moss: { tone: 'light', bg: '#d1ddd5' },
+    stone: { tone: 'light', bg: '#d7dcd9' },
+    pineDark: { tone: 'dark', bg: '#17211d' },
+    walnut: { tone: 'dark', bg: '#1e1b18' }
+  };
+  const SHELL_CUSTOM_VARS = ['--bg', '--surface', '--surface-2', '--line', '--ink', '--muted', '--accent', '--accent-ink', '--danger'];
+  function parseHexColor(hex) { const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim()); if (!m) return null; const v = parseInt(m[1], 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; }
+  function rgbToHex(rgb) { return '#' + rgb.map(n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0')).join(''); }
+  function mixRgb(a, b, ratio) { return [a[0] + (b[0] - a[0]) * ratio, a[1] + (b[1] - a[1]) * ratio, a[2] + (b[2] - a[2]) * ratio]; }
+  function relLum(rgb) { const f = c => { const s = c / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); }; return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]); }
+  function contrastRatio(a, b) { const l1 = relLum(a), l2 = relLum(b); return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); }
+  function applyShellTheme() {
+    const root = document.documentElement;
+    const theme = prefs.shellTheme || 'warm';
+    const customHex = parseHexColor(prefs.shellCustomColor) ? prefs.shellCustomColor : '#e6dfd3';
+    for (const v of SHELL_CUSTOM_VARS) root.style.removeProperty(v);
+    let metaBg = '#f4f1e8';
+    if (theme === 'custom') {
+      const bg = parseHexColor(customHex);
+      const isDark = relLum(bg) < 0.25;
+      const white = [255, 255, 255], black = [0, 0, 0];
+      const surface = isDark ? mixRgb(bg, white, 0.065) : mixRgb(bg, white, relLum(bg) > 0.78 ? 0.55 : 0.28);
+      const surface2 = isDark ? mixRgb(bg, white, 0.13) : mixRgb(bg, black, 0.075);
+      const line = isDark ? mixRgb(bg, white, 0.26) : mixRgb(bg, black, 0.18);
+      let ink = isDark ? [237, 244, 240] : [22, 24, 21];
+      if (contrastRatio(ink, bg) < 7 || contrastRatio(ink, surface) < 7) ink = contrastRatio(white, bg) >= contrastRatio(black, bg) ? white : black;
+      const tone = relLum(ink) > 0.5 ? 'dark' : 'light';
+      let muted = mixRgb(ink, surface, 0.28);
+      if (contrastRatio(muted, surface) < 4.8) muted = mixRgb(ink, surface, 0.16);
+      root.dataset.shell = 'custom'; root.dataset.themeTone = tone;
+      root.style.setProperty('--bg', rgbToHex(bg)); root.style.setProperty('--surface', rgbToHex(surface));
+      root.style.setProperty('--surface-2', rgbToHex(surface2)); root.style.setProperty('--line', rgbToHex(line));
+      root.style.setProperty('--ink', rgbToHex(ink)); root.style.setProperty('--muted', rgbToHex(muted));
+      root.style.setProperty('--accent', tone === 'dark' ? '#83d4ad' : '#254a3c');
+      root.style.setProperty('--accent-ink', tone === 'dark' ? '#102019' : '#f7f9f8');
+      root.style.setProperty('--danger', tone === 'dark' ? '#ff8a80' : '#a8261c');
+      metaBg = rgbToHex(bg);
+    } else {
+      const preset = SHELL_PRESETS[theme] || SHELL_PRESETS.warm;
+      root.dataset.shell = SHELL_PRESETS[theme] ? theme : 'warm'; root.dataset.themeTone = preset.tone; metaBg = preset.bg;
+    }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', metaBg);
+    const activeKey = theme === 'custom' ? 'custom' : (SHELL_PRESETS[theme] ? theme : 'warm');
+    document.querySelectorAll('#helpShellSwatches .shell-swatch').forEach(btn => {
+      const on = btn.dataset.swatch === activeKey; btn.classList.toggle('active', on); btn.setAttribute('aria-checked', String(on));
+    });
+    const customWrap = $('helpShellColor')?.closest('.shell-swatch-custom');
+    if (customWrap) customWrap.classList.toggle('active', activeKey === 'custom');
+    const customInp = $('helpShellColor');
+    if (customInp) customInp.value = customHex;
+  }
+  function trackerSuitColor(suit) {
+    if (prefs.fourColor) return ['var(--suit-club)', 'var(--suit-diamond)', 'var(--suit-red)', 'var(--suit-black)'][suit];
+    return suit === 1 || suit === 2 ? 'var(--suit-red)' : 'var(--suit-black)';
+  }
+
   function applyAppearance() {
     document.documentElement.dataset.felt = prefs.felt || 'pine';
     const feltEl = $('feltSelect');
@@ -335,6 +411,7 @@
     if (fcEl) fcEl.checked = Boolean(prefs.fourColor);
     const sbEl = $('showBadgesToggle');
     if (sbEl) sbEl.checked = prefs.showBadges !== false;
+    applyShellTheme();
   }
 
   function isEvalAllowed() {
@@ -1310,7 +1387,7 @@
 
     const unseenByFace = new Array(13).fill(0);
     for (const s of suitOrder) {
-      const sc = PC.suitColor(s, prefs.fourColor);
+      const sc = trackerSuitColor(s);
       const sl = document.createElement('div');
       sl.className = 'dm-suit';
       sl.style.color = sc;
@@ -1383,7 +1460,7 @@
         for (const id of ordered) {
           const sp = document.createElement('span');
           sp.className = 'played-card-tok' + (Core.isKeyCard(id, gameState.rules) ? ' hi' : '');
-          sp.style.color = PC.suitColor(PC.suitOf(id), prefs.fourColor);
+          sp.style.color = trackerSuitColor(PC.suitOf(id));
           sp.textContent = formatPlainCard(id);
           body.append(sp);
         }
@@ -2451,6 +2528,13 @@
         renderHand();
       };
     }
+    document.querySelectorAll('#helpShellSwatches .shell-swatch').forEach(btn => {
+      btn.onclick = () => { prefs.shellTheme = btn.dataset.swatch; savePrefs(); applyShellTheme(); };
+    });
+    if ($('helpShellColor')) {
+      $('helpShellColor').oninput = e => { prefs.shellTheme = 'custom'; prefs.shellCustomColor = e.target.value; savePrefs(); applyShellTheme(); };
+    }
+    initSidebarResizer();
 
     // Record IO Dialog
     $('ioBtn').onclick = () => {
@@ -2571,6 +2655,32 @@
         ev.preventDefault();
         handleHint();
       }
+    });
+  }
+
+  function initSidebarResizer() {
+    const resizer = $('paneResizer');
+    const shell = document.querySelector('.app-shell');
+    if (!resizer || !shell) return;
+    const DEFAULT_W = 344;
+    const clampW = w => { const maxW = Math.max(300, Math.min(640, Math.floor(window.innerWidth * 0.5))); return { val: Math.max(300, Math.min(maxW, Math.round(w))), maxW }; };
+    const applyW = (w, persist) => { const { val, maxW } = clampW(w); shell.style.setProperty('--side-w', val + 'px'); resizer.setAttribute('aria-valuemax', String(maxW)); resizer.setAttribute('aria-valuenow', String(val)); if (persist) { prefs.sideWidth = val; savePrefs(); } };
+    applyW(prefs.sideWidth != null && Number.isFinite(Number(prefs.sideWidth)) ? Number(prefs.sideWidth) : DEFAULT_W, false);
+    window.addEventListener('resize', () => { if (window.innerWidth >= 960) applyW(prefs.sideWidth != null && Number.isFinite(Number(prefs.sideWidth)) ? Number(prefs.sideWidth) : DEFAULT_W, false); });
+    let dragging = false;
+    resizer.addEventListener('pointerdown', e => { if (window.innerWidth < 960) return; dragging = true; document.body.classList.add('resizing-sidebar'); try { resizer.setPointerCapture(e.pointerId); } catch { /* ignore */ } e.preventDefault(); });
+    resizer.addEventListener('pointermove', e => { if (!dragging) return; const rect = shell.getBoundingClientRect(); const raw = document.documentElement.dir === 'rtl' ? (e.clientX - rect.left - 8) : (rect.right - e.clientX - 8); applyW(raw, false); });
+    const endDrag = () => { if (!dragging) return; dragging = false; document.body.classList.remove('resizing-sidebar'); applyW(Number(resizer.getAttribute('aria-valuenow')) || DEFAULT_W, true); };
+    resizer.addEventListener('pointerup', endDrag); resizer.addEventListener('pointercancel', endDrag);
+    resizer.addEventListener('dblclick', () => applyW(DEFAULT_W, true));
+    resizer.addEventListener('keydown', e => {
+      const cur = Number(resizer.getAttribute('aria-valuenow')) || DEFAULT_W;
+      const step = e.shiftKey ? 32 : 16;
+      const rtl = document.documentElement.dir === 'rtl';
+      if (e.key === 'ArrowLeft') { e.preventDefault(); applyW(cur + (rtl ? -step : step), true); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); applyW(cur + (rtl ? step : -step), true); }
+      else if (e.key === 'Home') { e.preventDefault(); applyW(300, true); }
+      else if (e.key === 'End') { e.preventDefault(); applyW(640, true); }
     });
   }
 

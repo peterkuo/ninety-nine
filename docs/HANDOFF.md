@@ -91,3 +91,15 @@ node tools/publish-app.mjs ninety-nine --sync --queue
 ## 已知限制與下一步
 - 次要 15 語系目前核心介面／按鈕／更新／署名皆已翻譯，部分較長規則說明段落與題庫標題先以英文備援，待轉正前補齊在地化長文。
 - 冷卻期結束後依上方「一鍵補發布指令」完成建倉、啟用 Pages 與 `webApps` 同步，並執行 `node tools/smoke.mjs --url https://peterkuo.github.io/ninety-nine/` 驗收正式站。
+
+## 2026-12-29 · wave1 NINETY-NINE-P1-001
+
+單人前進至歷史末端才交回既有 scheduleAIIfNeeded 判斷下一手。保留中途回看，不改叫牌、出牌、棋力、同機或連線規則。 Chrome 桌機及手機尺寸離線檔、專案測試 16 項通過，靜態檢查無新增錯誤或警告。v005 僅本機預覽，未提交、未發布。
+
+## 2026-12-29 · wave5 NINETY-NINE-P2-001
+
+已修正「手機理牌鍵近乎白字白底」。Chrome 本機與離線版回測及專案驗證 16 項通過，靜態檢查無新增項目。v005 僅本機預覽，未提交、未發布。
+
+## T5 靜態回測 · v005
+
+已處理 clipboard-missing-execcommand、moreapps-id-nonstandard。Chrome 網頁與離線版、專案測試 16 項及 strict 通過。沿用本機候選，未提交、未發布。

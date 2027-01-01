@@ -147,7 +147,7 @@ try {
       dialVal: document.getElementById('totalValue')?.textContent,
       undoText: document.getElementById('undoBtn')?.textContent,
       fwdText: document.getElementById('redoBtn')?.textContent,
-      moreAppsHref: document.getElementById('moreAppsLink')?.href,
+      moreAppsHref: document.getElementById('moreApps')?.href,
       feedbackHref: document.getElementById('feedbackLink')?.href,
       cells: document.querySelectorAll('#deckMatrix .dm-cell').length,
       tableTop: Math.round(tr.top),

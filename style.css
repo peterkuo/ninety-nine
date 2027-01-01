@@ -1518,3 +1518,7 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 10px; }
 @media (prefers-reduced-motion: reduce) {
   .card-btn, .seat-chip, .dial-progress, .dial-num { transition: none !important; }
 }
+
+#sortBtn { color: var(--ink); background: var(--bg); min-height: 44px; min-width: 44px; }
+
+.recent-seat-plays{display:none;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:4px}.rsp-item{display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border-radius:10px;background:var(--felt-chip);border:2px solid transparent;font-size:.74rem;transition:opacity .18s}.rsp-item.is-latest{border-color:#f0c969;opacity:1}.rsp-item.is-older{opacity:.72}.rsp-name{font-weight:700;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rsp-card{display:inline-block;width:36px;height:52px}.rsp-card svg{width:100%;height:100%;display:block}.rsp-tag{font-weight:700;color:var(--felt-muted)}.table-felt[data-ai-waiting="1"]{cursor:pointer}@media(min-width:960px){.recent-seat-plays:not(:empty){display:flex}}

@@ -411,6 +411,8 @@
     if (fcEl) fcEl.checked = Boolean(prefs.fourColor);
     const sbEl = $('showBadgesToggle');
     if (sbEl) sbEl.checked = prefs.showBadges !== false;
+    const spEl = $('helpAiSpeedSelect');
+    if (spEl) spEl.value = prefs.aiSpeed || 'normal';
     applyShellTheme();
   }
 
@@ -577,16 +579,49 @@
     return gameState.turn === viewingSeat && gameState.seatTypes[viewingSeat] === 'human';
   }
 
+  let aiPendingRun = null;
+  const AI_SPEED_MS = {
+    slow:   1400,
+    normal: 900,
+    fast:   450
+  };
+  function currentAiDelay() {
+    return AI_SPEED_MS[prefs.aiSpeed] || AI_SPEED_MS.normal;
+  }
+  function setAiWaitingFlag(waiting) {
+    const felt = document.querySelector('.table-felt');
+    if (!felt) return;
+    if (waiting) felt.dataset.aiWaiting = '1';
+    else delete felt.dataset.aiWaiting;
+  }
+  function flushPendingPacing() {
+    if (aiTimer && aiPendingRun) {
+      const fn = aiPendingRun;
+      clearTimeout(aiTimer);
+      aiTimer = null;
+      aiPendingRun = null;
+      setAiWaitingFlag(false);
+      fn();
+      return true;
+    }
+    return false;
+  }
+
   function scheduleAIIfNeeded() {
     clearTimeout(aiTimer);
     aiTimer = null;
+    aiPendingRun = null;
+    setAiWaitingFlag(false);
     if (!gameState || gameState.phase !== 'playing') return;
     if (playMode === 'p2p' && !p2pIsHost) return;
     const seat = gameState.turn;
     if (gameState.seatTypes[seat] !== 'ai') return;
     const epoch = aiControllerEpoch;
     const roundNo = gameState.roundNo;
-    aiTimer = setTimeout(() => {
+    const runMove = () => {
+      aiTimer = null;
+      aiPendingRun = null;
+      setAiWaitingFlag(false);
       if (epoch !== aiControllerEpoch) return;
       if (!gameState || gameState.phase !== 'playing' || gameState.roundNo !== roundNo || gameState.turn !== seat) return;
       if (gameState.seatTypes[seat] !== 'ai') return;
@@ -601,7 +636,10 @@
         budgetMs: lvl === 6 ? 220 : 120
       });
       commitAction(seat, act, { fromAI: true });
-    }, 480);
+    };
+    aiPendingRun = runMove;
+    setAiWaitingFlag(true);
+    aiTimer = setTimeout(runMove, currentAiDelay());
   }
 
   function captureP2PDrawSnap() {
@@ -860,6 +898,8 @@
     lastEval = null;
     if (gameState.phase === 'ended') reviewOverlayHidden = false;
     renderAll();
+    // Resume only at the live end of solo history. Earlier positions stay paused.
+    if (playMode === 'solo' && !redoStack.length && !gameState.puzzleId) scheduleAIIfNeeded();
   }
 
   // ---- Evaluation ("◎ Eval") ----
@@ -1103,6 +1143,52 @@
       banner.textContent = t('yourTurn');
     } else {
       banner.textContent = t('seatTurn', { name: gameState.seatNames[gameState.turn] });
+    }
+
+    const recentBox = $('recentSeatPlays');
+    if (recentBox) {
+      recentBox.replaceChildren();
+      const lastBySeat = new Map();
+      let latestSeat = -1;
+      if (Array.isArray(gameState.history) && gameState.history.length) {
+        const start = Math.max(0, gameState.history.length - gameState.playerCount * 2);
+        for (let i = start; i < gameState.history.length; i++) {
+          const h = gameState.history[i];
+          if (!h || h.seat == null) continue;
+          lastBySeat.set(h.seat, h);
+          latestSeat = h.seat;
+        }
+      }
+      if (lastBySeat.size > 0) {
+        for (let s = 0; s < gameState.playerCount; s++) {
+          const h = lastBySeat.get(s);
+          if (!h) continue;
+          const cell = document.createElement('div');
+          cell.className = 'rsp-item ' + (s === latestSeat ? 'is-latest' : 'is-older');
+          const lbl = document.createElement('span');
+          lbl.className = 'rsp-name';
+          lbl.textContent = gameState.seatNames[s] || '';
+          cell.append(lbl);
+          if (Number.isInteger(h.card) && h.card >= 0) {
+            const cw = document.createElement('span');
+            cw.className = 'rsp-card';
+            cw.innerHTML = PC.renderCardSVG(h.card, { fourColor: prefs.fourColor });
+            cell.append(cw);
+            if (h.op) {
+              const tg = document.createElement('span');
+              tg.className = 'rsp-tag';
+              tg.textContent = formatOpLabel(h.op, h.target, h.totalAfter);
+              cell.append(tg);
+            }
+          } else {
+            const tg = document.createElement('span');
+            tg.className = 'rsp-tag';
+            tg.textContent = '×';
+            cell.append(tg);
+          }
+          recentBox.append(cell);
+        }
+      }
     }
 
     const meb = $('mobileEvalBar');
@@ -2166,14 +2252,11 @@
     showToast(toastMsg);
   }
 
-  function copyText(text, okMsg) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => {
-        showToast(t('copyFallback'));
-      });
-    } else {
-      showToast(t('copyFallback'));
-    }
+  async function copyText(text, okMsg) {
+    try {
+      await copyWithFallback(text);
+      showToast(okMsg);
+    } catch { showToast(t('copyFallback')); }
   }
 
   function renderPuzzleList() {
@@ -2534,6 +2617,16 @@
     if ($('helpShellColor')) {
       $('helpShellColor').oninput = e => { prefs.shellTheme = 'custom'; prefs.shellCustomColor = e.target.value; savePrefs(); applyShellTheme(); };
     }
+    if ($('helpAiSpeedSelect')) {
+      $('helpAiSpeedSelect').onchange = e => { prefs.aiSpeed = e.target.value; savePrefs(); };
+    }
+    const feltArea = document.querySelector('.table-felt');
+    if (feltArea) {
+      feltArea.addEventListener('click', e => {
+        if (e.target.closest('button, a, select, input, .player-hand, .round-result')) return;
+        flushPendingPacing();
+      });
+    }
     initSidebarResizer();
 
     // Record IO Dialog
@@ -2759,3 +2852,26 @@
     boot();
   }
 })();
+
+async function copyWithFallback(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return;
+  } catch {
+    // Clipboard access can be unavailable even on a secure origin.
+  }
+  const active = document.activeElement;
+  const field = document.createElement('textarea');
+  field.readOnly = true;
+  field.value = text;
+  field.style.cssText = 'position:fixed;inset:0 auto auto 0;opacity:0;font-size:16px';
+  (active?.closest('dialog[open]') || document.querySelector('dialog[open]') || document.body).append(field);
+  try {
+    field.focus({ preventScroll: true });
+    field.select();
+    if (!document.execCommand('copy')) throw new Error('Copy unavailable');
+  } finally {
+    field.remove();
+    active?.focus({ preventScroll: true });
+  }
+}

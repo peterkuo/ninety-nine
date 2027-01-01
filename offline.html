@@ -1532,7 +1532,10 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 10px; }
 @media (prefers-reduced-motion: reduce) {
   .card-btn, .seat-chip, .dial-progress, .dial-num { transition: none !important; }
 }
-</style>
+
+#sortBtn { color: var(--ink); background: var(--bg); min-height: 44px; min-width: 44px; }
+
+.recent-seat-plays{display:none;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:4px}.rsp-item{display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border-radius:10px;background:var(--felt-chip);border:2px solid transparent;font-size:.74rem;transition:opacity .18s}.rsp-item.is-latest{border-color:#f0c969;opacity:1}.rsp-item.is-older{opacity:.72}.rsp-name{font-weight:700;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rsp-card{display:inline-block;width:36px;height:52px}.rsp-card svg{width:100%;height:100%;display:block}.rsp-tag{font-weight:700;color:var(--felt-muted)}.table-felt[data-ai-waiting="1"]{cursor:pointer}@media(min-width:960px){.recent-seat-plays:not(:empty){display:flex}}</style>
 </head>
 <body>
   <div class="app-shell">
@@ -1541,7 +1544,7 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 10px; }
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Ninety-Nine</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v004 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v005 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
@@ -1607,6 +1610,8 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 10px; }
                 <span id="lastPlayedLabel" class="pile-lbl" data-text="discardLabel">Played</span>
               </div>
             </div>
+
+            <div id="recentSeatPlays" class="recent-seat-plays" aria-label="Recent plays by seat"></div>
 
             <div class="arena-status">
               <div id="turnBanner" class="turn-banner" role="status" aria-live="polite">Your turn</div>
@@ -1783,6 +1788,14 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 10px; }
           <label for="language" data-text="langLabel">Language</label>
           <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
         </div>
+        <div class="field-row help-lang-row">
+          <label for="helpAiSpeedSelect" data-text="aiSpeed">AI speed</label>
+          <select id="helpAiSpeedSelect" class="ctrl-select">
+            <option value="slow" data-text="speedSlow">Slow (1.4s)</option>
+            <option value="normal" data-text="speedNormal">Normal (0.9s)</option>
+            <option value="fast" data-text="speedFast">Fast (0.45s)</option>
+          </select>
+        </div>
         <div class="shell-theme-group">
           <span class="shell-theme-label" data-text="shellTheme">Background &amp; panel eye-care tint</span>
           <div class="shell-swatches" id="helpShellSwatches" role="radiogroup" aria-label="Background & panel eye-care tint">
@@ -1836,7 +1849,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
         <a id="feedbackLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/feedback/?app=ninety-nine&amp;v=v004&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report an issue / feedback</a>
-        <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
+        <a id="moreApps" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
       </footer>
     </div>
   </dialog>
@@ -2031,7 +2044,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v004';
+const RELEASE = 'v005';
 </script>
 <script>
 'use strict';
@@ -2205,6 +2218,10 @@ const messages = {
     "feltLinen": "Warm Linen",
     "feltNavy": "Deep Navy",
     "feltDark": "Low-Glare Dark",
+    "aiSpeed": "AI speed",
+    "speedSlow": "Slow (1.4s)",
+    "speedNormal": "Normal (0.9s)",
+    "speedFast": "Fast (0.45s)",
     "fourColor": "4-Color suits (colorblind-friendly)",
     "applyStart": "Apply & Start",
     "cancel": "Cancel",
@@ -2483,6 +2500,10 @@ const messages = {
     "feltLinen": "暖麻米",
     "feltNavy": "深海軍藍",
     "feltDark": "低對比暗色",
+    "aiSpeed": "電腦出牌速度",
+    "speedSlow": "慢（1.4秒）",
+    "speedNormal": "適中（0.9秒）",
+    "speedFast": "快（0.45秒）",
     "fourColor": "四色花色（色盲友善）",
     "applyStart": "套用並開局",
     "cancel": "取消",
@@ -2761,6 +2782,10 @@ const messages = {
     "feltLinen": "暖麻米",
     "feltNavy": "深海军蓝",
     "feltDark": "低对比暗色",
+    "aiSpeed": "电脑出牌速度",
+    "speedSlow": "慢（1.4秒）",
+    "speedNormal": "适中（0.9秒）",
+    "speedFast": "快（0.45秒）",
     "fourColor": "四色花色（色盲友好）",
     "applyStart": "应用并开局",
     "cancel": "取消",
@@ -3039,6 +3064,10 @@ const messages = {
     "feltLinen": "Warm Linen",
     "feltNavy": "Deep Navy",
     "feltDark": "Low-Glare Dark",
+    "aiSpeed": "AIのテンポ",
+    "speedSlow": "ゆっくり (1.4秒)",
+    "speedNormal": "ふつう (0.9秒)",
+    "speedFast": "はやい (0.45秒)",
     "fourColor": "4-Color suits (colorblind-friendly)",
     "applyStart": "Apply & Start",
     "cancel": "Cancel",
@@ -3317,6 +3346,10 @@ const messages = {
     "feltLinen": "Warm Linen",
     "feltNavy": "Deep Navy",
     "feltDark": "Low-Glare Dark",
+    "aiSpeed": "AI 속도",
+    "speedSlow": "느림 (1.4초)",
+    "speedNormal": "보통 (0.9초)",
+    "speedFast": "빠름 (0.45초)",
     "fourColor": "4-Color suits (colorblind-friendly)",
     "applyStart": "Apply & Start",
     "cancel": "Cancel",
@@ -3595,6 +3628,10 @@ const messages = {
     "feltLinen": "Warm Linen",
     "feltNavy": "Deep Navy",
     "feltDark": "Low-Glare Dark",
+    "aiSpeed": "Velocidad de IA",
+    "speedSlow": "Lenta (1,4 s)",
+    "speedNormal": "Normal (0,9 s)",
+    "speedFast": "Rápida (0,45 s)",
     "fourColor": "4-Color suits (colorblind-friendly)",
     "applyStart": "Apply & Start",
     "cancel": "Cancel",
@@ -3873,6 +3910,10 @@ const messages = {
     "feltLinen": "Warm Linen",
     "feltNavy": "Deep Navy",
     "feltDark": "Low-Glare Dark",
+    "aiSpeed": "Velocidade da IA",
+    "speedSlow": "Lenta (1,4 s)",
+    "speedNormal": "Normal (0,9 s)",
+    "speedFast": "Rápida (0,45 s)",
     "fourColor": "4-Color suits (colorblind-friendly)",
     "applyStart": "Apply & Start",
     "cancel": "Cancel",
@@ -4151,6 +4192,10 @@ const messages = {
     "feltLinen": "Warm Linen",
     "feltNavy": "Deep Navy",
     "feltDark": "Low-Glare Dark",
+    "aiSpeed": "Vitesse de l’IA",
+    "speedSlow": "Lente (1,4 s)",
+    "speedNormal": "Normale (0,9 s)",
+    "speedFast": "Rapide (0,45 s)",
     "fourColor": "4-Color suits (colorblind-friendly)",
     "applyStart": "Apply & Start",
     "cancel": "Cancel",
@@ -4429,6 +4474,10 @@ const messages = {
     "feltLinen": "Warm Linen",
     "feltNavy": "Deep Navy",
     "feltDark": "Low-Glare Dark",
+    "aiSpeed": "KI-Tempo",
+    "speedSlow": "Langsam (1,4 s)",
+    "speedNormal": "Normal (0,9 s)",
+    "speedFast": "Schnell (0,45 s)",
     "fourColor": "4-Color suits (colorblind-friendly)",
     "applyStart": "Apply & Start",
     "cancel": "Cancel",
@@ -4707,6 +4756,10 @@ const messages = {
     "feltLinen": "Warm Linen",
     "feltNavy": "Deep Navy",
     "feltDark": "Low-Glare Dark",
+    "aiSpeed": "Velocità IA",
+    "speedSlow": "Lenta (1,4 s)",
+    "speedNormal": "Normale (0,9 s)",
+    "speedFast": "Veloce (0,45 s)",
     "fourColor": "4-Color suits (colorblind-friendly)",
     "applyStart": "Apply & Start",
     "cancel": "Cancel",
@@ -4985,6 +5038,10 @@ const messages = {
     "feltLinen": "Warm Linen",
     "feltNavy": "Deep Navy",
     "feltDark": "Low-Glare Dark",
+    "aiSpeed": "Скорость ИИ",
+    "speedSlow": "Медленно (1,4 с)",
+    "speedNormal": "Обычно (0,9 с)",
+    "speedFast": "Быстро (0,45 с)",
     "fourColor": "4-Color suits (colorblind-friendly)",
     "applyStart": "Apply & Start",
     "cancel": "Cancel",
@@ -5263,6 +5320,10 @@ const messages = {
     "feltLinen": "Warm Linen",
     "feltNavy": "Deep Navy",
     "feltDark": "Low-Glare Dark",
+    "aiSpeed": "YZ hızı",
+    "speedSlow": "Yavaş (1,4 sn)",
+    "speedNormal": "Normal (0,9 sn)",
+    "speedFast": "Hızlı (0,45 sn)",
     "fourColor": "4-Color suits (colorblind-friendly)",
     "applyStart": "Apply & Start",
     "cancel": "Cancel",
@@ -5541,6 +5602,10 @@ const messages = {
     "feltLinen": "Warm Linen",
     "feltNavy": "Deep Navy",
     "feltDark": "Low-Glare Dark",
+    "aiSpeed": "سرعة الذكاء الاصطناعي",
+    "speedSlow": "بطيء (1.4 ث)",
+    "speedNormal": "متوسط (0.9 ث)",
+    "speedFast": "سريع (0.45 ث)",
     "fourColor": "4-Color suits (colorblind-friendly)",
     "applyStart": "Apply & Start",
     "cancel": "Cancel",
@@ -5819,6 +5884,10 @@ const messages = {
     "feltLinen": "Warm Linen",
     "feltNavy": "Deep Navy",
     "feltDark": "Low-Glare Dark",
+    "aiSpeed": "AI गति",
+    "speedSlow": "धीमी (1.4s)",
+    "speedNormal": "सामान्य (0.9s)",
+    "speedFast": "तेज़ (0.45s)",
     "fourColor": "4-Color suits (colorblind-friendly)",
     "applyStart": "Apply & Start",
     "cancel": "Cancel",
@@ -6097,6 +6166,10 @@ const messages = {
     "feltLinen": "Warm Linen",
     "feltNavy": "Deep Navy",
     "feltDark": "Low-Glare Dark",
+    "aiSpeed": "AI গতি",
+    "speedSlow": "ধীর (1.4s)",
+    "speedNormal": "স্বাভাবিক (0.9s)",
+    "speedFast": "দ্রুত (0.45s)",
     "fourColor": "4-Color suits (colorblind-friendly)",
     "applyStart": "Apply & Start",
     "cancel": "Cancel",
@@ -6375,6 +6448,10 @@ const messages = {
     "feltLinen": "Warm Linen",
     "feltNavy": "Deep Navy",
     "feltDark": "Low-Glare Dark",
+    "aiSpeed": "Kecepatan AI",
+    "speedSlow": "Lambat (1,4 dtk)",
+    "speedNormal": "Normal (0,9 dtk)",
+    "speedFast": "Cepat (0,45 dtk)",
     "fourColor": "4-Color suits (colorblind-friendly)",
     "applyStart": "Apply & Start",
     "cancel": "Cancel",
@@ -6653,6 +6730,10 @@ const messages = {
     "feltLinen": "Warm Linen",
     "feltNavy": "Deep Navy",
     "feltDark": "Low-Glare Dark",
+    "aiSpeed": "Tốc độ AI",
+    "speedSlow": "Chậm (1,4g)",
+    "speedNormal": "Vừa (0,9g)",
+    "speedFast": "Nhanh (0,45g)",
     "fourColor": "4-Color suits (colorblind-friendly)",
     "applyStart": "Apply & Start",
     "cancel": "Cancel",
@@ -6931,6 +7012,10 @@ const messages = {
     "feltLinen": "Warm Linen",
     "feltNavy": "Deep Navy",
     "feltDark": "Low-Glare Dark",
+    "aiSpeed": "ความเร็ว AI",
+    "speedSlow": "ช้า (1.4 วิ)",
+    "speedNormal": "ปกติ (0.9 วิ)",
+    "speedFast": "เร็ว (0.45 วิ)",
     "fourColor": "4-Color suits (colorblind-friendly)",
     "applyStart": "Apply & Start",
     "cancel": "Cancel",
@@ -10665,6 +10750,8 @@ if (typeof module !== 'undefined' && module.exports) {
     if (fcEl) fcEl.checked = Boolean(prefs.fourColor);
     const sbEl = $('showBadgesToggle');
     if (sbEl) sbEl.checked = prefs.showBadges !== false;
+    const spEl = $('helpAiSpeedSelect');
+    if (spEl) spEl.value = prefs.aiSpeed || 'normal';
     applyShellTheme();
   }
 
@@ -10831,16 +10918,49 @@ if (typeof module !== 'undefined' && module.exports) {
     return gameState.turn === viewingSeat && gameState.seatTypes[viewingSeat] === 'human';
   }
 
+  let aiPendingRun = null;
+  const AI_SPEED_MS = {
+    slow:   1400,
+    normal: 900,
+    fast:   450
+  };
+  function currentAiDelay() {
+    return AI_SPEED_MS[prefs.aiSpeed] || AI_SPEED_MS.normal;
+  }
+  function setAiWaitingFlag(waiting) {
+    const felt = document.querySelector('.table-felt');
+    if (!felt) return;
+    if (waiting) felt.dataset.aiWaiting = '1';
+    else delete felt.dataset.aiWaiting;
+  }
+  function flushPendingPacing() {
+    if (aiTimer && aiPendingRun) {
+      const fn = aiPendingRun;
+      clearTimeout(aiTimer);
+      aiTimer = null;
+      aiPendingRun = null;
+      setAiWaitingFlag(false);
+      fn();
+      return true;
+    }
+    return false;
+  }
+
   function scheduleAIIfNeeded() {
     clearTimeout(aiTimer);
     aiTimer = null;
+    aiPendingRun = null;
+    setAiWaitingFlag(false);
     if (!gameState || gameState.phase !== 'playing') return;
     if (playMode === 'p2p' && !p2pIsHost) return;
     const seat = gameState.turn;
     if (gameState.seatTypes[seat] !== 'ai') return;
     const epoch = aiControllerEpoch;
     const roundNo = gameState.roundNo;
-    aiTimer = setTimeout(() => {
+    const runMove = () => {
+      aiTimer = null;
+      aiPendingRun = null;
+      setAiWaitingFlag(false);
       if (epoch !== aiControllerEpoch) return;
       if (!gameState || gameState.phase !== 'playing' || gameState.roundNo !== roundNo || gameState.turn !== seat) return;
       if (gameState.seatTypes[seat] !== 'ai') return;
@@ -10855,7 +10975,10 @@ if (typeof module !== 'undefined' && module.exports) {
         budgetMs: lvl === 6 ? 220 : 120
       });
       commitAction(seat, act, { fromAI: true });
-    }, 480);
+    };
+    aiPendingRun = runMove;
+    setAiWaitingFlag(true);
+    aiTimer = setTimeout(runMove, currentAiDelay());
   }
 
   function captureP2PDrawSnap() {
@@ -11114,6 +11237,8 @@ if (typeof module !== 'undefined' && module.exports) {
     lastEval = null;
     if (gameState.phase === 'ended') reviewOverlayHidden = false;
     renderAll();
+    // Resume only at the live end of solo history. Earlier positions stay paused.
+    if (playMode === 'solo' && !redoStack.length && !gameState.puzzleId) scheduleAIIfNeeded();
   }
 
   // ---- Evaluation ("◎ Eval") ----
@@ -11357,6 +11482,52 @@ if (typeof module !== 'undefined' && module.exports) {
       banner.textContent = t('yourTurn');
     } else {
       banner.textContent = t('seatTurn', { name: gameState.seatNames[gameState.turn] });
+    }
+
+    const recentBox = $('recentSeatPlays');
+    if (recentBox) {
+      recentBox.replaceChildren();
+      const lastBySeat = new Map();
+      let latestSeat = -1;
+      if (Array.isArray(gameState.history) && gameState.history.length) {
+        const start = Math.max(0, gameState.history.length - gameState.playerCount * 2);
+        for (let i = start; i < gameState.history.length; i++) {
+          const h = gameState.history[i];
+          if (!h || h.seat == null) continue;
+          lastBySeat.set(h.seat, h);
+          latestSeat = h.seat;
+        }
+      }
+      if (lastBySeat.size > 0) {
+        for (let s = 0; s < gameState.playerCount; s++) {
+          const h = lastBySeat.get(s);
+          if (!h) continue;
+          const cell = document.createElement('div');
+          cell.className = 'rsp-item ' + (s === latestSeat ? 'is-latest' : 'is-older');
+          const lbl = document.createElement('span');
+          lbl.className = 'rsp-name';
+          lbl.textContent = gameState.seatNames[s] || '';
+          cell.append(lbl);
+          if (Number.isInteger(h.card) && h.card >= 0) {
+            const cw = document.createElement('span');
+            cw.className = 'rsp-card';
+            cw.innerHTML = PC.renderCardSVG(h.card, { fourColor: prefs.fourColor });
+            cell.append(cw);
+            if (h.op) {
+              const tg = document.createElement('span');
+              tg.className = 'rsp-tag';
+              tg.textContent = formatOpLabel(h.op, h.target, h.totalAfter);
+              cell.append(tg);
+            }
+          } else {
+            const tg = document.createElement('span');
+            tg.className = 'rsp-tag';
+            tg.textContent = '×';
+            cell.append(tg);
+          }
+          recentBox.append(cell);
+        }
+      }
     }
 
     const meb = $('mobileEvalBar');
@@ -12420,14 +12591,11 @@ if (typeof module !== 'undefined' && module.exports) {
     showToast(toastMsg);
   }
 
-  function copyText(text, okMsg) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => {
-        showToast(t('copyFallback'));
-      });
-    } else {
-      showToast(t('copyFallback'));
-    }
+  async function copyText(text, okMsg) {
+    try {
+      await copyWithFallback(text);
+      showToast(okMsg);
+    } catch { showToast(t('copyFallback')); }
   }
 
   function renderPuzzleList() {
@@ -12788,6 +12956,16 @@ if (typeof module !== 'undefined' && module.exports) {
     if ($('helpShellColor')) {
       $('helpShellColor').oninput = e => { prefs.shellTheme = 'custom'; prefs.shellCustomColor = e.target.value; savePrefs(); applyShellTheme(); };
     }
+    if ($('helpAiSpeedSelect')) {
+      $('helpAiSpeedSelect').onchange = e => { prefs.aiSpeed = e.target.value; savePrefs(); };
+    }
+    const feltArea = document.querySelector('.table-felt');
+    if (feltArea) {
+      feltArea.addEventListener('click', e => {
+        if (e.target.closest('button, a, select, input, .player-hand, .round-result')) return;
+        flushPendingPacing();
+      });
+    }
     initSidebarResizer();
 
     // Record IO Dialog
@@ -13013,6 +13191,29 @@ if (typeof module !== 'undefined' && module.exports) {
     boot();
   }
 })();
+
+async function copyWithFallback(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return;
+  } catch {
+    // Clipboard access can be unavailable even on a secure origin.
+  }
+  const active = document.activeElement;
+  const field = document.createElement('textarea');
+  field.readOnly = true;
+  field.value = text;
+  field.style.cssText = 'position:fixed;inset:0 auto auto 0;opacity:0;font-size:16px';
+  (active?.closest('dialog[open]') || document.querySelector('dialog[open]') || document.body).append(field);
+  try {
+    field.focus({ preventScroll: true });
+    field.select();
+    if (!document.execCommand('copy')) throw new Error('Copy unavailable');
+  } finally {
+    field.remove();
+    active?.focus({ preventScroll: true });
+  }
+}
 </script>
 </body>
 </html>
